@@ -1,0 +1,23 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python runtime and local database
+__pycache__/
+*.py[cod]
+backend/instance/
+*.sqlite
+*.sqlite3
+*.db
+
+# Frontend build and dependencies
+node_modules/
+dist/
+.pnpm-store/
+
+# OS files
+.DS_Store
+Thumbs.db

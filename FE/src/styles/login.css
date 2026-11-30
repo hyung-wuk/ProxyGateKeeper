@@ -1,0 +1,69 @@
+@charset "utf-8";
+
+.login-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: #0a121d;
+}
+
+.login-card {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  border: 1px solid #2b3b4f;
+  border-radius: 12px;
+  background: #0e1825;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.login-card p {
+  margin: 0 0 16px;
+  color: #93a3b7;
+}
+
+.login-card label {
+  font-size: 14px;
+}
+
+.login-card input {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px solid #2b3b4f;
+  border-radius: 6px;
+  background: #151f2e;
+  color: #e6edf6;
+  font: inherit;
+}
+
+.login-card button {
+  margin-top: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #2c73d9;
+  color: #fff;
+  font: inherit;
+}
+
+.login-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.login-card button:not(:disabled) {
+  cursor: pointer;
+}
+
+.login-card button:focus-visible {
+  outline: 2px solid #8ec0ff;
+  outline-offset: 3px;
+}
