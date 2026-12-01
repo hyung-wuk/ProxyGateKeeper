@@ -1,0 +1,85 @@
+/* 영상과 실제 데스크톱이 공유하는 16:9 영역 */
+.desktop-experience {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+
+.desktop-stage {
+  position: relative;
+  width: min(100vw, 177.777778dvh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+.intro-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 1;
+  background: #000;
+  transition: opacity 420ms ease-out;
+}
+
+.intro-layer.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.desktop-experience .intro-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.desktop-experience .intro-skip,
+.desktop-experience .intro-play {
+  position: absolute;
+  padding: 10px 16px;
+  border: 1px solid #34465b;
+  border-radius: 6px;
+  background: #111b29e6;
+  color: #e6edf6;
+  font: inherit;
+  cursor: pointer;
+}
+
+.desktop-experience .intro-skip {
+  right: 24px;
+  bottom: 56px;
+}
+
+.desktop-experience .intro-play {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.intro-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90%, 420px);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: #c3d0e2;
+  font-size: 14px;
+  text-align: center;
+}
+
+.desktop-experience button:focus-visible {
+  outline: 2px solid #8ec0ff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-layer {
+    transition-duration: 1ms;
+  }
+}
