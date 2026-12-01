@@ -9,6 +9,7 @@ type RequestDetailsProps = {
   onApprove: () => void;
   onBlock: () => void;
   reasonLabel?: string;
+  isSaving: boolean;
 };
 
 export default function RequestDetails({
@@ -17,6 +18,7 @@ export default function RequestDetails({
   onApprove,
   onBlock,
   reasonLabel,
+  isSaving,
 }: RequestDetailsProps) {
   if (request === null) {
     return (
@@ -59,15 +61,15 @@ export default function RequestDetails({
         <button
           className="request-approve"
           type="button"
-          disabled={Boolean(decision)}
+          disabled={Boolean(decision) || isSaving}
           onClick={onApprove}
         >
-          승인
+          {isSaving ? "저장 중…" : "승인"}
         </button>
         <button
           className="request-block"
           type="button"
-          disabled={Boolean(decision)}
+          disabled={Boolean(decision) || isSaving}
           onClick={onBlock}
         >
           차단

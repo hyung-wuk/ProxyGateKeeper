@@ -1,12 +1,35 @@
-import { mockStage } from "../mocks/stage";
+import type { Stage } from "../types/stage";
 import "../styles/briefing.css";
+import { useState } from "react";
 
 type BriefingScreenProps = {
-  onStart: () => void;
+  stage: Stage;
+  onStart: () => Promise<void>;
 };
 
-export default function BriefingScreen({ onStart }: BriefingScreenProps) {
-  const stage = mockStage;
+export default function BriefingScreen({
+  stage,
+  onStart,
+}: BriefingScreenProps) {
+  const [isStarting, setIsStarting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function handleStart() {
+    if (isStarting) return;
+
+    setIsStarting(true);
+    setErrorMessage("");
+
+    try {
+      await onStart();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "업무를 시작하지 못했습니다.",
+      );
+    } finally {
+      setIsStarting(false);
+    }
+  }
 
   return (
     <main className="briefing-screen">
@@ -28,9 +51,17 @@ export default function BriefingScreen({ onStart }: BriefingScreenProps) {
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <button className="start-btn" type="button" onClick={onStart}>
-          업무 시작
+        <button
+          className="start-btn"
+          type="button"
+          disabled={isStarting}
+          aria-busy={isStarting}
+          onClick={handleStart}
+        >
+          {isStarting ? "업무 준비 중…" : "업무 시작"}
         </button>
+
+        {errorMessage && <p role="alert">{errorMessage}</p>}
       </section>
     </main>
   );
