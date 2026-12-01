@@ -1,0 +1,136 @@
+.briefing-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 32px 24px;
+  background: #0a121d;
+}
+
+.briefing-card {
+  width: 100%;
+  max-width: 640px;
+  padding: 36px;
+  border: 1px solid #2b3b4f;
+  border-radius: 12px;
+  background: #0e1825;
+}
+
+.briefing-day {
+  margin: 0 0 12px;
+  color: #5a9fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.briefing-card h1 {
+  margin: 0 0 32px;
+  font-size: 28px;
+  text-align: center;
+}
+
+.briefing-card h2 {
+  margin-top: 28px;
+  font-size: 16px;
+}
+
+.briefing-card ul {
+  padding-left: 20px;
+  color: #b5c3d5;
+  line-height: 1.9;
+}
+
+.start-btn {
+  width: 100%;
+  margin-top: 28px;
+  padding: 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #2c73d9;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.start-btn:focus-visible {
+  outline: 2px solid #8ec0ff;
+  outline-offset: 3px;
+}
+
+/* 화면에 들어올 때 카드와 내용을 순서대로 표시합니다. */
+.briefing-card {
+  animation: briefing-card-in 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.briefing-card > * {
+  animation: briefing-content-in 400ms ease-out both;
+}
+
+.briefing-card > .briefing-day {
+  animation-delay: 80ms;
+}
+
+.briefing-card > h1 {
+  animation-delay: 140ms;
+}
+
+.briefing-card > h2:first-of-type {
+  animation-delay: 200ms;
+}
+
+.briefing-card > ul:first-of-type {
+  animation-delay: 260ms;
+}
+
+.briefing-card > h2:last-of-type {
+  animation-delay: 320ms;
+}
+
+.briefing-card > ul:last-of-type {
+  animation-delay: 380ms;
+}
+
+.briefing-card > .start-btn {
+  animation-delay: 440ms;
+}
+
+@keyframes briefing-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes briefing-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 모션 감소 환경에서도 등장 여부를 알 수 있도록 이동 없이 페이드만 적용합니다. */
+@media (prefers-reduced-motion: reduce) {
+  .briefing-card {
+    animation: briefing-reduced-in 280ms ease-out both;
+  }
+
+  .briefing-card > * {
+    animation: briefing-reduced-in 180ms ease-out both;
+  }
+}
+
+@keyframes briefing-reduced-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
