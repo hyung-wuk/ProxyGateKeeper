@@ -6,12 +6,16 @@ import "../styles/block-modal.css";
 type BlockReasonModalProps = {
   request: HttpRequest;
   reasons: BlockReason[];
+  isSaving: boolean;
+  saveError: string;
   onCancel: () => void;
   onConfirm: (reason: string) => void;
 };
 
 export default function BlockReasonModal({
   reasons,
+  isSaving,
+  saveError,
   onCancel,
   onConfirm,
 }: BlockReasonModalProps) {
@@ -34,18 +38,19 @@ export default function BlockReasonModal({
       aria-labelledby="block-modal-title"
       onCancel={(event) => {
         event.preventDefault();
-        onCancel();
+        if (!isSaving) onCancel();
       }}
     >
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (canConfirm) onConfirm(selectedReason);
+          if (!isSaving && canConfirm) onConfirm(selectedReason);
         }}
       >
         <h2 id="block-modal-title">차단 사유 선택</h2>
 
-        <fieldset className="block-modal-reasons">
+        <fieldset className="block-modal-reasons" disabled={isSaving}>
+          {saveError && <p role="alert">{saveError}</p>}
           <legend>차단 사유</legend>
           {reasons.map((reason) => (
             <label className="block-reason-option" key={reason.id}>
@@ -66,6 +71,7 @@ export default function BlockReasonModal({
           <button
             type="button"
             className="block-modal-cancel"
+            disabled={isSaving}
             onClick={onCancel}
           >
             취소
@@ -73,9 +79,9 @@ export default function BlockReasonModal({
           <button
             type="submit"
             className="request-block"
-            disabled={!canConfirm}
+            disabled={isSaving || !canConfirm}
           >
-            차단 확정
+            {isSaving ? "저장 중…" : "차단 확정"}
           </button>
         </div>
       </form>

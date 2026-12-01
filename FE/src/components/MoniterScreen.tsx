@@ -1,4 +1,5 @@
 import "../styles/monitor.css";
+import "../styles/result.css";
 
 import { useRef, useState } from "react";
 import "../styles/queue.css";
@@ -9,17 +10,27 @@ import type { DecisionMap } from "../types/answer";
 
 import { useGamePolling } from "../hooks/useGamePolling";
 import type { GameSession } from "../types/game";
-import { submitAnswer } from "../api/game";
+import type { GameResult } from "../types/result";
+import { finishGameSession, submitAnswer } from "../api/game";
 
 type MonitorScreenProps = {
   initialGame: GameSession;
+  onFinish: (result: GameResult) => void;
 };
 
-export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
+export default function MonitorScreen({
+  initialGame,
+  onFinish,
+}: MonitorScreenProps) {
+  const [isFinishing, setIsFinishing] = useState(false);
+  const [finishError, setFinishError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const submissionRef = useRef(false);
   const { game, errorMessage } = useGamePolling(initialGame);
+  const [canFinish, setCanFinish] = useState(
+    initialGame.status === "READY_TO_FINISH",
+  );
 
   const stage = {
     day: game.day,
@@ -66,7 +77,7 @@ export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
     if (
       !selectedRequest ||
       blockingRequestId !== null ||
-      decisions[selectedRequest.id] ||
+      decisions[selectedRequest.id] !== undefined ||
       submissionRef.current
     ) {
       return;
@@ -88,6 +99,8 @@ export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
         ...previous,
         [saved.requestId]: saved.decision,
       }));
+
+      setCanFinish(saved.canFinish);
     } catch (error) {
       setSaveError(
         error instanceof Error ? error.message : "저장하지 못했습니다.",
@@ -102,7 +115,7 @@ export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
     if (
       submissionRef.current ||
       !selectedRequest ||
-      decisions[selectedRequest.id]
+      decisions[selectedRequest.id] !== undefined
     ) {
       return;
     }
@@ -111,21 +124,66 @@ export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
     setBlockingRequestId(selectedRequest.id);
   }
 
-  function handleConfirmBlock(reason: string) {
-    // 모달을 열 때의 요청 ID로 저장해 다른 요청과 혼동하지 않게 합니다.
-    if (!blockingRequest) return;
-    if (!stage.reasons.some((item) => item.id === reason)) return;
+  async function handleConfirmBlock(reason: string) {
+    if (
+      !blockingRequest ||
+      decisions[blockingRequest.id] !== undefined ||
+      submissionRef.current
+    ) {
+      return;
+    }
+
+    if (!stage.reasons.some((item) => item.id === reason)) {
+      return;
+    }
 
     const requestId = blockingRequest.id;
-    setDecisions((previous) => {
-      if (previous[requestId]) return previous;
 
-      return {
+    submissionRef.current = true;
+    setIsSaving(true);
+    setSaveError("");
+
+    try {
+      const saved = await submitAnswer(game.gameSessionId, requestId, {
+        action: "block",
+        reason,
+      });
+
+      setDecisions((previous) => ({
         ...previous,
-        [requestId]: { action: "block", reason },
-      };
-    });
-    setBlockingRequestId(null);
+        [saved.requestId]: saved.decision,
+      }));
+
+      setCanFinish(saved.canFinish);
+
+      setBlockingRequestId(null);
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : "저장하지 못했습니다.",
+      );
+    } finally {
+      submissionRef.current = false;
+      setIsSaving(false);
+    }
+  }
+
+  async function handleFinish() {
+    if (!canFinish || submissionRef.current || blockingRequestId !== null)
+      return;
+    submissionRef.current = true;
+    setIsFinishing(true);
+    setFinishError("");
+    try {
+      const result = await finishGameSession(game.gameSessionId);
+      onFinish(result);
+    } catch (error) {
+      setFinishError(
+        error instanceof Error ? error.message : "업무를 종료하지 못했습니다.",
+      );
+    } finally {
+      submissionRef.current = false;
+      setIsFinishing(false);
+    }
   }
 
   return (
@@ -173,12 +231,23 @@ export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
             </ul>
           )}
 
-          <p className="queue-note" role="status">
-            수신 {requests.length} / {stage.requestCount}
-            {requests.length === stage.requestCount
-              ? " · 수신 완료"
-              : " · 수신 중"}
-          </p>
+          <button
+            type="button"
+            className="finish-button"
+            disabled={
+              !canFinish ||
+              isSaving ||
+              isFinishing ||
+              blockingRequestId !== null
+            }
+            aria-busy={isFinishing}
+            onClick={handleFinish}
+          >
+            {isFinishing ? "결과 집계 중…" : "업무 종료"}
+          </button>
+          {finishError && (
+            <p role="alert">{finishError} 다시 업무 종료를 눌러 주세요.</p>
+          )}
           {errorMessage && <p role="alert">{errorMessage}</p>}
         </section>
 
@@ -190,7 +259,7 @@ export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
           <RequestDetails
             request={selectedRequest}
             decision={selectedDecision}
-            isSaving={isSaving}
+            isSaving={isSaving || isFinishing}
             onApprove={handleApprove}
             onBlock={handleOpenBlock}
             reasonLabel={selectedReasonLabel}
@@ -199,12 +268,17 @@ export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
         </section>
       </div>
 
-      {blockingRequest && !decisions[blockingRequest.id] && (
+      {blockingRequest && decisions[blockingRequest.id] === undefined && (
         <BlockReasonModal
           key={blockingRequest.id}
           request={blockingRequest}
           reasons={stage.reasons}
-          onCancel={() => setBlockingRequestId(null)}
+          isSaving={isSaving || isFinishing}
+          saveError={saveError}
+          onCancel={() => {
+            if (submissionRef.current) return;
+            setBlockingRequestId(null);
+          }}
           onConfirm={handleConfirmBlock}
         />
       )}

@@ -4,15 +4,19 @@ import DesktopScreen from "./components/DesktopScreen";
 import LoginScreen from "./components/LoginScreen";
 import AuthScreen from "./components/AuthScreen";
 import BriefingScreen from "./components/BriefingScreen";
+import ResultScreen from "./components/ResultScreen";
+import type { GameResult } from "./types/result";
+import { getGameResult } from "./api/game";
 import MonitorScreen from "./components/MoniterScreen";
 import { getStages } from "./api/stages";
 import type { Stage } from "./types/stage";
 import { startGameSession } from "./api/game";
 import type { GameSession } from "./types/game";
 
-type Screen = "desktop" | "login" | "auth" | "briefing" | "moniter";
+type Screen = "desktop" | "login" | "auth" | "briefing" | "moniter" | "result";
 
 export default function App() {
+  const [gameResult, setGameResult] = useState<GameResult | null>(null);
   const [screen, setScreen] = useState<Screen>("desktop");
   const [stage, setStage] = useState<Stage | null>(null);
   const [gameSession, setGameSession] = useState<GameSession | null>(null);
@@ -41,6 +45,27 @@ export default function App() {
     setScreen("moniter");
   }
 
+  function handleFinish(result: GameResult) {
+    setGameResult(result);
+    setScreen("result");
+  }
+
+  if (screen === "result" && gameResult !== null && stage !== null) {
+    return <ResultScreen
+      result={gameResult}
+      day={stage.day}
+      onRestart={() => {
+        setGameResult(null);
+        setGameSession(null);
+        setScreen("briefing");
+      }}
+      onReload={async () => {
+        const latest = await getGameResult(gameResult.gameSessionId);
+        setGameResult(latest);
+      }}
+    />;
+  }
+
   if (screen === "login") {
     return <LoginScreen onLogin={() => setScreen("auth")} />;
   }
@@ -58,6 +83,7 @@ export default function App() {
       <MonitorScreen
         key={gameSession.gameSessionId}
         initialGame={gameSession}
+        onFinish={handleFinish}
       />
     );
   }
