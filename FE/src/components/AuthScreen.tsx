@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAutoTyping } from "../hooks/useAutoTyping";
 import { formatKoreanDate } from "../utils/dateTime";
 import "../styles/login.css";
+import { prepareGuestSession } from "../api/guest";
 
 type AuthScreenProps = {
   onConfirm: () => void;
@@ -13,6 +14,28 @@ export default function AuthScreen({ onConfirm }: AuthScreenProps) {
     formatKoreanDate(new Date()).replaceAll("-", ""),
   );
   const authentication = useAutoTyping(authKey, { interval: 100 });
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function handleConfirm() {
+    if (!authentication.isComplete || isConnecting) return;
+
+    setIsConnecting(true);
+    setErrorMessage("");
+
+    try {
+      await prepareGuestSession();
+      onConfirm();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "서버에 연결하지 못했습니다. 다시 시도해 주세요.",
+      );
+    } finally {
+      setIsConnecting(false);
+    }
+  }
 
   return (
     <main className="login-screen">
@@ -30,11 +53,14 @@ export default function AuthScreen({ onConfirm }: AuthScreenProps) {
 
         <button
           type="button"
-          disabled={!authentication.isComplete}
-          onClick={onConfirm}
+          disabled={!authentication.isComplete || isConnecting}
+          aria-busy={isConnecting}
+          onClick={handleConfirm}
         >
-          확인
+          {isConnecting ? "연결 중…" : "확인"}
         </button>
+
+        {errorMessage && <p role="alert">{errorMessage}</p>}
       </section>
     </main>
   );
