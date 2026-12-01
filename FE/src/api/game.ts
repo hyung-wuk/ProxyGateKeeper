@@ -1,3 +1,4 @@
+import type { GameResult } from "../types/result";
 import { getCsrfToken } from "./guest";
 import type { GameSession } from "../types/game";
 import type { RequestDecision, SubmittedAnswer } from "../types/answer";
@@ -101,7 +102,7 @@ export async function submitAnswer(
   const result: AnswerResponse | null = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(result?.error?.message ?? "판단을 저장하지 못했습니다.");
+    throw new Error(result?.error?.message ?? "결과를 저장하지 못했습니다.");
   }
 
   const saved = result?.data;
@@ -111,4 +112,81 @@ export async function submitAnswer(
   }
 
   return saved;
+}
+
+type GameResultResponse = {
+  data?: GameResult;
+  error?: { message: string };
+};
+
+async function readGameResult(
+  response: Response,
+  gameSessionId: number,
+): Promise<GameResult> {
+  const result: GameResultResponse | null = await response
+    .json()
+    .catch(() => null);
+  if (!response.ok) {
+    throw new Error(
+      result?.error?.message ?? "업무 결과를 불러오지 못했습니다.",
+    );
+  }
+  const data = result?.data;
+  const validCount = (value: unknown) =>
+    Number.isInteger(value) && Number(value) >= 0;
+  const validPercent = (value: unknown) =>
+    value === null ||
+    (typeof value === "number" &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      value <= 100);
+  if (
+    !data ||
+    data.gameSessionId !== gameSessionId ||
+    data.status !== "COMPLETED" ||
+    ![
+      data.total,
+      data.correct,
+      data.malicious,
+      data.approved,
+      data.blocked,
+      data.reasonCorrect,
+    ].every(validCount) ||
+    !validPercent(data.accuracy) ||
+    !validPercent(data.reasonAccuracy) ||
+    !Array.isArray(data.rows) ||
+    data.rows.length !== data.total ||
+    !data.rows.every(
+      (row) =>
+        row &&
+        typeof row.id === "string" &&
+        (row.decision?.action === "approve" ||
+          row.decision?.action === "block"),
+    )
+  ) {
+    throw new Error("서버의 결과 정보를 확인할 수 없습니다.");
+  }
+  return data;
+}
+
+export async function finishGameSession(
+  gameSessionId: number,
+): Promise<GameResult> {
+  const response = await fetch(`/api/game-sessions/${gameSessionId}/finish`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "X-CSRF-Token": getCsrfToken() },
+    signal: AbortSignal.timeout(15000),
+  });
+  return readGameResult(response, gameSessionId);
+}
+
+export async function getGameResult(
+  gameSessionId: number,
+): Promise<GameResult> {
+  const response = await fetch(`/api/game-sessions/${gameSessionId}/result`, {
+    credentials: "same-origin",
+    signal: AbortSignal.timeout(15000),
+  });
+  return readGameResult(response, gameSessionId);
 }

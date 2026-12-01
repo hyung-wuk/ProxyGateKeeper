@@ -61,7 +61,7 @@ export default function RequestDetails({
         <button
           className="request-approve"
           type="button"
-          disabled={Boolean(decision) || isSaving}
+          disabled={decision !== undefined || isSaving}
           onClick={onApprove}
         >
           {isSaving ? "저장 중…" : "승인"}
@@ -69,7 +69,7 @@ export default function RequestDetails({
         <button
           className="request-block"
           type="button"
-          disabled={Boolean(decision) || isSaving}
+          disabled={decision !== undefined || isSaving}
           onClick={onBlock}
         >
           차단

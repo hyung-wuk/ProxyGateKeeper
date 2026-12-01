@@ -1,0 +1,115 @@
+.result-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: #090f17;
+}
+.result-card {
+  width: min(100%, 920px);
+  padding: 40px;
+  background: #0e1825;
+  border: 1px solid #2b3b4f;
+  border-radius: 8px;
+}
+.result-day {
+  margin: 0 0 12px;
+  color: #79adff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.result-card h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+}
+.result-description,
+.result-notes {
+  color: #a6b6ca;
+  line-height: 1.8;
+}
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 24px;
+}
+.result-stats div {
+  padding: 22px 18px;
+  border: 1px solid #2b3b4f;
+  border-radius: 6px;
+  background: #111f30;
+}
+.result-stats dt {
+  color: #a6b6ca;
+  font-size: 13px;
+}
+.result-stats dd {
+  margin: 14px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.result-stats small {
+  font-size: 14px;
+  color: #a6b6ca;
+  font-weight: 400;
+  margin-left: 6px;
+}
+.result-notes {
+  font-size: 13px;
+}
+.result-notes p {
+  margin: 6px 0;
+}
+.result-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.result-actions button,
+.finish-button {
+  padding: 12px 20px;
+  border: 1px solid #538ce0;
+  border-radius: 6px;
+  background: #245fae;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.result-actions .result-secondary {
+  background: transparent;
+  border-color: #405771;
+  color: #cedbec;
+}
+.result-actions button:disabled,
+.finish-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.result-actions button:focus-visible,
+.finish-button:focus-visible {
+  outline: 2px solid #a5caff;
+  outline-offset: 4px;
+}
+.finish-button {
+  width: 100%;
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .result-card {
+    padding: 24px 18px;
+  }
+  .result-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .result-stats dd {
+    font-size: 24px;
+  }
+}
+@media (max-width: 380px) {
+  .result-stats {
+    grid-template-columns: 1fr;
+  }
+}
