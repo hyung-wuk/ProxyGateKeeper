@@ -5,7 +5,7 @@ import "../styles/login.css";
 import { prepareGuestSession } from "../api/guest";
 
 type AuthScreenProps = {
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
 };
 
 export default function AuthScreen({ onConfirm }: AuthScreenProps) {
@@ -25,7 +25,7 @@ export default function AuthScreen({ onConfirm }: AuthScreenProps) {
 
     try {
       await prepareGuestSession();
-      onConfirm();
+      await onConfirm();
     } catch (error) {
       setErrorMessage(
         error instanceof Error

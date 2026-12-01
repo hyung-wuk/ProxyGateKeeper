@@ -1,38 +1,53 @@
-import { mockStage } from "../mocks/stage";
 import "../styles/monitor.css";
 
-import { useEffect, useState } from "react";
-import { mockRequests } from "../mocks/requests";
+import { useRef, useState } from "react";
 import "../styles/queue.css";
 import RequestDetails from "./RequestDetail";
 import BlockReasonModal from "./BlockReasonModal";
 
 import type { DecisionMap } from "../types/answer";
 
-//시간 조절
-const INITIAL_DELAY = 2000;
+import { useGamePolling } from "../hooks/useGamePolling";
+import type { GameSession } from "../types/game";
+import { submitAnswer } from "../api/game";
 
-const MIN_REQUEST_DELAY = 1000;
-const MAX_REQUEST_DELAY = 5000;
+type MonitorScreenProps = {
+  initialGame: GameSession;
+};
 
-function getRandomDelay() {
-  return (
-    Math.floor(Math.random() * (MAX_REQUEST_DELAY - MIN_REQUEST_DELAY + 1)) +
-    MIN_REQUEST_DELAY
-  );
-}
+export default function MonitorScreen({ initialGame }: MonitorScreenProps) {
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const submissionRef = useRef(false);
+  const { game, errorMessage } = useGamePolling(initialGame);
 
-export default function MonitorScreen() {
-  const stage = mockStage;
-  const [receivedCount, setReceivedCount] = useState(0);
+  const stage = {
+    day: game.day,
+    requestCount: game.total,
+    reasons: game.reasons,
+  };
+
+  const requests = game.requests;
+
   //결정 상태
-  const [decisions, setDecisions] = useState<DecisionMap>({});
-  const [blockingRequestId, setBlockingRequestId] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<DecisionMap>(() => {
+    const saved: DecisionMap = {};
+
+    for (const request of initialGame.requests) {
+      if (request.decision !== null) {
+        saved[request.id] = request.decision;
+      }
+    }
+
+    return saved;
+  });
+  const [blockingRequestId, setBlockingRequestId] = useState<string | null>(
+    null,
+  );
 
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
     null,
   );
-  const requests = mockRequests.slice(0, receivedCount);
   const selectedRequest =
     requests.find((request) => request.id === selectedRequestId) ?? null;
   const selectedDecision = selectedRequest
@@ -47,52 +62,52 @@ export default function MonitorScreen() {
   const processedCount = Object.keys(decisions).length;
   const waitingCount = requests.length - processedCount;
 
-  //시간에 따른 요청 건수 접수
-  useEffect(() => {
-    if (mockRequests.length === 0) return;
-
-    let timer: number;
-
-    function receiveNext(nextCount: number) {
-      setReceivedCount(nextCount);
-
-      if (nextCount < mockRequests.length) {
-        const delay = getRandomDelay();
-
-        timer = window.setTimeout(() => {
-          receiveNext(nextCount + 1);
-        }, delay);
-      }
+  async function handleApprove() {
+    if (
+      !selectedRequest ||
+      blockingRequestId !== null ||
+      decisions[selectedRequest.id] ||
+      submissionRef.current
+    ) {
+      return;
     }
-
-    timer = window.setTimeout(() => {
-      receiveNext(1);
-    }, INITIAL_DELAY);
-
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  //요청 승인 함수
-  function handleApprove() {
-    if (!selectedRequest || blockingRequestId !== null) return;
 
     const requestId = selectedRequest.id;
 
-    setDecisions((previous) => {
-      if (previous[requestId]) return previous;
+    submissionRef.current = true;
+    setIsSaving(true);
+    setSaveError("");
 
-      return {
+    try {
+      const saved = await submitAnswer(game.gameSessionId, requestId, {
+        action: "approve",
+        reason: null,
+      });
+
+      setDecisions((previous) => ({
         ...previous,
-        [requestId]: {
-          action: "approve",
-          reason: null,
-        },
-      };
-    });
+        [saved.requestId]: saved.decision,
+      }));
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : "저장하지 못했습니다.",
+      );
+    } finally {
+      submissionRef.current = false;
+      setIsSaving(false);
+    }
   }
 
   function handleOpenBlock() {
-    if (!selectedRequest || decisions[selectedRequest.id]) return;
+    if (
+      submissionRef.current ||
+      !selectedRequest ||
+      decisions[selectedRequest.id]
+    ) {
+      return;
+    }
+
+    setSaveError("");
     setBlockingRequestId(selectedRequest.id);
   }
 
@@ -164,6 +179,7 @@ export default function MonitorScreen() {
               ? " · 수신 완료"
               : " · 수신 중"}
           </p>
+          {errorMessage && <p role="alert">{errorMessage}</p>}
         </section>
 
         <section
@@ -174,10 +190,12 @@ export default function MonitorScreen() {
           <RequestDetails
             request={selectedRequest}
             decision={selectedDecision}
+            isSaving={isSaving}
             onApprove={handleApprove}
             onBlock={handleOpenBlock}
             reasonLabel={selectedReasonLabel}
           />
+          {saveError && <p role="alert">{saveError}</p>}
         </section>
       </div>
 

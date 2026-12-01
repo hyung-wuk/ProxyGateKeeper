@@ -14,3 +14,12 @@ export type BlockReason = {
   id: string;
   label: string;
 };
+
+export type SubmittedAnswer = {
+  accepted: boolean;
+  requestId: string;
+  decision: RequestDecision;
+  processedCount: number;
+  total: number;
+  canFinish: boolean;
+};
