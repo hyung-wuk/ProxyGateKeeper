@@ -1,0 +1,73 @@
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from database.db import get_session
+from entity import GameSession, GameSessionRequest, PlayerAnswer, Request, RequestAnswer
+from entity.game_session import OPEN_GAME_STATUSES
+
+
+def _open_games(guest_id: int):
+    return select(GameSession).where(
+        GameSession.guest_session_id == guest_id,
+        GameSession.status.in_(OPEN_GAME_STATUSES),
+    )
+
+
+def list_open_game_ids(guest_id: int) -> dict[int, int]:
+    return {game.stage_id: game.id for game in get_session().scalars(_open_games(guest_id))}
+
+
+def find_open_game(session: Session, guest_id: int, stage_id: int):
+    return session.scalars(_open_games(guest_id).where(GameSession.stage_id == stage_id)).one_or_none()
+
+
+def find_owned_game(session: Session, guest_id: int, game_id: int):
+    return session.scalars(select(GameSession).where(
+        GameSession.id == game_id,
+        GameSession.guest_session_id == guest_id,
+    )).one_or_none()
+
+
+def list_active_questions(session: Session, stage_id: int):
+    statement = (
+        select(Request, RequestAnswer)
+        .outerjoin(RequestAnswer)
+        .where(Request.stage_id == stage_id, Request.is_active == 1)
+    )
+    return session.execute(statement).all()
+
+
+def save_game(session: Session, game: GameSession, requests: list[GameSessionRequest]) -> None:
+    session.add(game)
+    session.flush()
+    for request in requests:
+        request.game_session_id = game.id
+    session.add_all(requests)
+
+
+def list_received_requests(session: Session, game_id: int, received_count: int):
+    statement = (
+        select(GameSessionRequest, PlayerAnswer)
+        .outerjoin(PlayerAnswer)
+        .where(GameSessionRequest.game_session_id == game_id, GameSessionRequest.sequence_no <= received_count)
+        .order_by(GameSessionRequest.sequence_no)
+    )
+    return session.execute(statement).all()
+
+
+def find_game_request(session: Session, game_id: int, request_id: str):
+    return session.get(GameSessionRequest, (game_id, request_id))
+
+
+def find_player_answer(session: Session, game_id: int, request_id: str):
+    return session.get(PlayerAnswer, (game_id, request_id))
+
+
+def save_player_answer(session: Session, answer: PlayerAnswer) -> None:
+    session.add(answer)
+
+
+def count_player_answers(session: Session, game_id: int) -> int:
+    return session.execute(
+        select(func.count()).select_from(PlayerAnswer).where(PlayerAnswer.game_session_id == game_id)
+    ).scalar_one()

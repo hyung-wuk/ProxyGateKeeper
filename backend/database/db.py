@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from pathlib import Path
 
 from flask import current_app, g
@@ -6,6 +7,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from entity import Base
 
+from .day01 import seed_day01
+
 
 def init_db(app):
     database = Path(app.config["DATABASE"])
@@ -13,7 +16,10 @@ def init_db(app):
     engine = create_engine(URL.create("sqlite", database=str(database)))
     event.listen(engine, "connect", _enable_foreign_keys)
     Base.metadata.create_all(engine)
-    app.extensions["db_session_factory"] = sessionmaker(bind=engine)
+    session_factory = sessionmaker(bind=engine)
+    with session_factory.begin() as session:
+        seed_day01(session)
+    app.extensions["db_session_factory"] = session_factory
     app.teardown_appcontext(_close_db)
 
 
@@ -21,6 +27,14 @@ def get_session() -> Session:
     if "db_session" not in g:
         g.db_session = current_app.extensions["db_session_factory"]()
     return g.db_session
+
+
+@contextmanager
+def transaction(*, write: bool = False):
+    with current_app.extensions["db_session_factory"].begin() as session:
+        # SQLite's default driver mode leaves SELECTs outside a transaction.
+        session.connection().exec_driver_sql("BEGIN IMMEDIATE" if write else "BEGIN")
+        yield session
 
 
 def _close_db(_error=None):

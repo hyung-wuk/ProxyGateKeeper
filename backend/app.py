@@ -4,7 +4,9 @@ from pathlib import Path
 
 from flask import Flask
 
+from controller.game_session_controller import game_api
 from controller.guest_controller import guest_api
+from controller.stage_controller import stage_api
 from database.db import init_db
 
 
@@ -20,7 +22,9 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     init_db(app)
+    app.register_blueprint(game_api)
     app.register_blueprint(guest_api)
+    app.register_blueprint(stage_api)
 
     @app.get("/")
     def index():
