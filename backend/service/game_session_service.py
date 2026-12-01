@@ -1,23 +1,27 @@
 import json
 import random
 import time
+from typing import Optional
 
 from sqlalchemy.orm import Session
 
 from database.db import transaction
 from dto.answer import AnswerResponse, Decision
+from dto.game_result_response import GameResultResponse
 from dto.game_session_response import GameSessionResponse, request_to_dict
-from entity import GameSession, GameSessionRequest, PlayerAnswer, Stage
+from entity import GameResult, GameSession, GameSessionRequest, PlayerAnswer, Stage
 from entity.game_session import COMPLETED, IN_PROGRESS, READY_TO_FINISH
 from repository.game_session_repository import (
     count_player_answers,
     find_game_request,
+    find_game_result,
     find_open_game,
     find_owned_game,
     find_player_answer,
     list_active_questions,
-    list_received_requests,
+    list_game_requests_with_answers,
     save_game,
+    save_game_result,
     save_player_answer,
 )
 from repository.stage_repository import find_stage
@@ -86,6 +90,86 @@ def get_game(guest_id: int, game_id: int) -> GameSessionResponse:
     with transaction() as session:
         game = _require_owned_game(session, guest_id, game_id)
         return _game_state(session, game, _now_ms())
+
+
+def finish_game(guest_id: int, game_id: int) -> GameResultResponse:
+    with transaction(write=True) as session:
+        game = _require_owned_game(session, guest_id, game_id)
+        if game.status == COMPLETED:
+            return _saved_result(session, game)
+        if game.status != READY_TO_FINISH:
+            raise GameSessionError(409, "GAME_NOT_READY", "모든 요청의 판단을 제출해 주세요.")
+
+        submissions = list_game_requests_with_answers(session, game.id, game.total_requests)
+        if len(submissions) != game.total_requests or any(answer is None for _, answer in submissions):
+            raise GameSessionError(409, "GAME_NOT_READY", "모든 요청의 판단을 제출해 주세요.")
+
+        snapshot = _score_game(submissions)
+        save_game_result(session, GameResult(
+            game_session_id=game.id,
+            result_snapshot_json=json.dumps(snapshot, ensure_ascii=False),
+        ))
+        game.status = COMPLETED
+        game.completed_at_ms = _now_ms()
+        return GameResultResponse(game.id, game.status, snapshot)
+
+
+def get_game_result(guest_id: int, game_id: int) -> GameResultResponse:
+    with transaction() as session:
+        game = _require_owned_game(session, guest_id, game_id)
+        if game.status != COMPLETED:
+            raise GameSessionError(409, "GAME_NOT_COMPLETED", "업무를 종료한 뒤 결과를 확인해 주세요.")
+        return _saved_result(session, game)
+
+
+def _saved_result(session: Session, game: GameSession) -> GameResultResponse:
+    result = find_game_result(session, game.id)
+    if result is None:
+        raise GameSessionError(500, "INTERNAL_ERROR", "저장된 게임 결과를 불러올 수 없습니다.")
+    return GameResultResponse(game.id, game.status, json.loads(result.result_snapshot_json))
+
+
+def _score_game(submissions) -> dict:
+    rows = [_score_request(request, answer) for request, answer in submissions]
+    total = len(rows)
+    correct = sum(row["classificationCorrect"] for row in rows)
+    malicious = sum(row["expected"]["action"] == "block" for row in rows)
+    blocked = sum(row["classificationCorrect"] and row["expected"]["action"] == "block" for row in rows)
+    reason_correct = sum(row["reasonCorrect"] for row in rows)
+    return {
+        "total": total,
+        "correct": correct,
+        "accuracy": _percent(correct, total),
+        "malicious": malicious,
+        "approved": correct - blocked,
+        "blocked": blocked,
+        "reasonCorrect": reason_correct,
+        "reasonAccuracy": _percent(reason_correct, malicious),
+        "rows": rows,
+    }
+
+
+def _score_request(request: GameSessionRequest, answer: PlayerAnswer) -> dict:
+    details = json.loads(request.details_snapshot_json)
+    expected = json.loads(request.answer_snapshot_json)
+    classification_correct = answer.action == expected["action"]
+    malicious = expected["action"] == "block"
+    reason_correct = malicious and classification_correct and answer.reason == expected["reason"]
+    return {
+        "id": request.request_id,
+        "host": details["host"],
+        "method": details["method"],
+        "url": details["url"],
+        "decision": Decision(answer.action, answer.reason).to_dict(),
+        "expected": {key: expected[key] for key in ("action", "reason", "explanation", "evidence")},
+        "classificationCorrect": classification_correct,
+        "reasonCorrect": reason_correct,
+        "correct": classification_correct and (not malicious or reason_correct),
+    }
+
+
+def _percent(count: int, total: int) -> Optional[int]:
+    return (100 * count + total // 2) // total if total else None
 
 
 def submit_answer(
@@ -165,7 +249,7 @@ def _game_state(session: Session, game: GameSession, now_ms: int) -> GameSession
     next_poll_after_ms = None
     requests = []
     if received_count:
-        requests = list_received_requests(session, game.id, received_count)
+        requests = list_game_requests_with_answers(session, game.id, received_count)
     if received_count < game.total_requests:
         next_poll_after_ms = _release_at_ms(game, received_count + 1) - now_ms
 

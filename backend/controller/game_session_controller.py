@@ -2,7 +2,9 @@ from flask import Blueprint, current_app, jsonify, request
 
 from controller.guest_controller import GUEST_COOKIE
 from dto.answer import Decision
-from service.game_session_service import GameSessionError, get_game, start_game, submit_answer
+from service.game_session_service import (
+    GameSessionError, finish_game, get_game, get_game_result, start_game, submit_answer,
+)
 from service.guest_service import is_valid_csrf, resolve_guest_id
 
 
@@ -23,6 +25,11 @@ def handle_game_error(error):
         "message": str(error),
         "fieldErrors": error.field_errors,
     }), error.status
+
+
+@game_api.errorhandler(500)
+def handle_internal_error(_error):
+    return handle_game_error(GameSessionError(500, "INTERNAL_ERROR", "서버 오류가 발생했습니다."))
 
 
 @game_api.post("/game-sessions")
@@ -68,6 +75,20 @@ def create_answer(game_id):
 
     answer, created = submit_answer(guest_id, game_id, request_id, Decision(action, reason))
     return jsonify(data=answer.to_dict()), 201 if created else 200
+
+
+@game_api.post("/game-sessions/<int(signed=True):game_id>/finish")
+def finish_game_session(game_id):
+    guest_id = _require_guest(csrf_required=True)
+    _require_game_id(game_id)
+    return jsonify(data=finish_game(guest_id, game_id).to_dict())
+
+
+@game_api.get("/game-sessions/<int(signed=True):game_id>/result")
+def get_game_session_result(game_id):
+    guest_id = _require_guest()
+    _require_game_id(game_id)
+    return jsonify(data=get_game_result(guest_id, game_id).to_dict())
 
 
 def _require_game_id(game_id):

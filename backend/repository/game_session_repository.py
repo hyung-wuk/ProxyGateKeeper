@@ -2,7 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from database.db import get_session
-from entity import GameSession, GameSessionRequest, PlayerAnswer, Request, RequestAnswer
+from entity import GameResult, GameSession, GameSessionRequest, PlayerAnswer, Request, RequestAnswer
 from entity.game_session import OPEN_GAME_STATUSES
 
 
@@ -45,11 +45,14 @@ def save_game(session: Session, game: GameSession, requests: list[GameSessionReq
     session.add_all(requests)
 
 
-def list_received_requests(session: Session, game_id: int, received_count: int):
+def list_game_requests_with_answers(session: Session, game_id: int, through_sequence_no: int):
     statement = (
         select(GameSessionRequest, PlayerAnswer)
         .outerjoin(PlayerAnswer)
-        .where(GameSessionRequest.game_session_id == game_id, GameSessionRequest.sequence_no <= received_count)
+        .where(
+            GameSessionRequest.game_session_id == game_id,
+            GameSessionRequest.sequence_no <= through_sequence_no,
+        )
         .order_by(GameSessionRequest.sequence_no)
     )
     return session.execute(statement).all()
@@ -71,3 +74,11 @@ def count_player_answers(session: Session, game_id: int) -> int:
     return session.execute(
         select(func.count()).select_from(PlayerAnswer).where(PlayerAnswer.game_session_id == game_id)
     ).scalar_one()
+
+
+def find_game_result(session: Session, game_id: int):
+    return session.get(GameResult, game_id)
+
+
+def save_game_result(session: Session, result: GameResult) -> None:
+    session.add(result)
