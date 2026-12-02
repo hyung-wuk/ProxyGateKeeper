@@ -8,6 +8,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from entity import Base
 
 from .day01 import seed_day01
+from .day02 import seed_day02
+from .day03 import seed_day03
+from .day04 import seed_day04
 
 
 def init_db(app):
@@ -19,6 +22,9 @@ def init_db(app):
     session_factory = sessionmaker(bind=engine)
     with session_factory.begin() as session:
         seed_day01(session)
+        seed_day02(session)
+        seed_day03(session)
+        seed_day04(session)
     app.extensions["db_session_factory"] = session_factory
     app.teardown_appcontext(_close_db)
 
