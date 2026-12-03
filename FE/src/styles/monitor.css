@@ -1,68 +1,149 @@
 .monitor-screen {
   min-height: 100dvh;
+  display: grid;
+  align-items: center;
   padding: 24px;
-  background: #090f17;
+  background-color: #090f17;
+  background-image:
+    linear-gradient(#5a9fff0c 1px, transparent 1px),
+    linear-gradient(90deg, #5a9fff0c 1px, transparent 1px);
+  background-size: 32px 32px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .monitor-layout {
+  --monitor-opening-duration: 900ms;
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
-  min-height: calc(100dvh - 48px);
-  max-width: 1400px;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.95fr);
+  width: 100%;
+  min-height: min(860px, calc(100dvh - 48px));
+  max-width: 1440px;
   margin: 0 auto;
-  border: 1px solid #2b3b4f;
-  border-radius: 8px;
   overflow: hidden;
+  border: 1px solid #2b3b4f;
+  border-radius: 14px;
+  background: rgba(14, 24, 37, 0.5);
+  animation: monitor-unfold var(--monitor-opening-duration)
+    cubic-bezier(0.22, 0.7, 0.25, 1) both;
 }
 
 .monitor-panel {
+  min-width: 0;
   padding: 24px;
-  background: #0e1825;
+  background: rgba(14, 24, 37, 0.5);
+  animation: monitor-content-in var(--monitor-opening-duration) ease-out both;
 }
 
 .queue-panel {
   border-right: 1px solid #2b3b4f;
 }
-
 .queue-progress {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  margin-bottom: 32px;
-  font-size: 14px;
+  margin-bottom: 12px;
 }
-
 .queue-progress p {
   margin: 0;
   color: #5a9fff;
   font-weight: 700;
-  font-size: 16px;
+  letter-spacing: 0.04em;
 }
-
 .queue-progress span {
   color: #93a3b7;
 }
-
+.queue-progress-bar {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin: 0 0 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: #243247;
+  color: #438ff5;
+}
+.queue-progress-bar::-webkit-progress-bar {
+  border-radius: 999px;
+  background: #243247;
+}
+.queue-progress-bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: #438ff5;
+  transition: width 240ms ease;
+}
+.queue-progress-bar::-moz-progress-bar {
+  border-radius: 999px;
+  background: #438ff5;
+}
+.queue-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
 .monitor-panel h1,
 .monitor-panel h2 {
-  margin: 0 0 24px;
-  font-size: 14px;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 700;
 }
-
-.monitor-empty {
+.queue-heading h1 span {
+  margin-left: 10px;
+  color: #8498b2;
+  font-weight: 400;
+}
+.queue-heading > span {
+  flex-shrink: 0;
   color: #93a3b7;
-  font-size: 14px;
+  font-size: 0.9em;
+}
+.monitor-empty {
+  padding: 24px 0;
+  color: #93a3b7;
   line-height: 1.8;
 }
 
+.request-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+.request-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.policy-button {
+  padding: 4px 0 4px 12px;
+  border: 0;
+  background: transparent;
+  color: #8ec0ff;
+  font: inherit;
+  cursor: pointer;
+}
+.policy-button:hover {
+  color: #c7e1ff;
+}
+.monitor-screen :focus-visible {
+  outline: 2px solid #8ec0ff;
+  outline-offset: 4px;
+}
 .request-placeholder {
   display: grid;
+  flex: 1;
   align-content: center;
-  min-height: 360px;
+  min-height: 260px;
   text-align: center;
 }
-
 .request-placeholder p {
   margin: 6px 0;
   color: #93a3b7;
@@ -70,30 +151,56 @@
   line-height: 1.8;
 }
 
-@media (max-width: 720px) {
-  .monitor-screen {
-    padding: 12px;
-  }
-
-  .monitor-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .queue-panel {
-    border-right: 0;
-    border-bottom: 1px solid #2b3b4f;
-  }
+/* 모든 요청을 처리하면 상세 패널 아래에 결과 확인 버튼을 표시합니다. */
+.monitor-screen .finish-button {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  border: 1px solid #438ff5;
+  border-radius: 8px;
+  background: #2e75d7;
+  color: #eaf2ff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.monitor-screen .finish-button:hover:not(:disabled) {
+  background: #3984e9;
+}
+.monitor-screen .finish-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-/* 글자를 찌그러뜨리지 않고 보이는 영역만 중앙에서 펼칩니다. */
-.monitor-layout {
-  --monitor-opening-duration: 900ms;
-  position: relative;
-  isolation: isolate;
-  animation: monitor-unfold var(--monitor-opening-duration)
-    cubic-bezier(0.22, 0.7, 0.25, 1) both;
+.decision-toast {
+  position: fixed;
+  z-index: 5;
+  bottom: 18px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 15px 24px;
+  transform: translateX(-50%);
+  border: 1px solid #4b6482;
+  border-radius: 8px;
+  background: rgba(34, 50, 71, 0.8);
+  color: #d4e1f1;
+  box-shadow: 0 8px 28px #0003;
+  pointer-events: none;
+  animation: decision-toast-in 180ms ease-out;
 }
-
+@keyframes decision-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
 .monitor-layout::before {
   content: "";
   position: absolute;
@@ -107,11 +214,6 @@
   pointer-events: none;
   animation: monitor-opening-line var(--monitor-opening-duration) linear both;
 }
-
-.monitor-panel {
-  animation: monitor-content-in var(--monitor-opening-duration) ease-out both;
-}
-
 @keyframes monitor-unfold {
   0% {
     clip-path: inset(calc(50% - 1px) 50%);
@@ -123,7 +225,6 @@
     clip-path: inset(0 0);
   }
 }
-
 @keyframes monitor-opening-line {
   0%,
   18% {
@@ -134,7 +235,6 @@
     opacity: 0;
   }
 }
-
 @keyframes monitor-content-in {
   0%,
   25% {
@@ -144,10 +244,46 @@
     opacity: 1;
   }
 }
-
-/* 요청한 화면 열림 효과는 유지하고 모션 감소 환경에서는 시간을 줄입니다. */
+@media (max-width: 1000px) {
+  .monitor-panel {
+    padding: 24px;
+  }
+  .queue-heading {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  .monitor-screen {
+    padding: 12px;
+  }
+  .monitor-layout {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 10px;
+  }
+  .queue-panel {
+    border-right: 0;
+    border-bottom: 1px solid #2b3b4f;
+  }
+  .monitor-panel {
+    padding: 22px 18px;
+  }
+  .request-placeholder {
+    min-height: 260px;
+  }
+  .decision-toast {
+    bottom: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .monitor-layout {
-    --monitor-opening-duration: 900ms;
+    --monitor-opening-duration: 220ms;
+  }
+  .queue-progress-bar::-webkit-progress-value {
+    transition: none;
+  }
+  .decision-toast {
+    animation: none;
   }
 }

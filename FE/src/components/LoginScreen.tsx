@@ -17,7 +17,6 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
     <main className="login-screen">
       <section className="login-card" aria-labelledby="login-title">
         <h1 id="login-title">PROXY : GATEKEEPER</h1>
-        <p>보안 관제 시뮬레이션</p>
 
         <label htmlFor="username">관리자 아이디</label>
         <input

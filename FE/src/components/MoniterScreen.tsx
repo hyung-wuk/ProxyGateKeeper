@@ -1,17 +1,21 @@
+import { decisionsFromGame } from "../utils/gameState";
+import QueueFilters from "./QueueFilters";
+import { filterQueue, type QueueFilter } from "../utils/queueFilter";
+import { playMonitorPower, playSound } from "../audio/sounds";
 import "../styles/monitor.css";
 import "../styles/result.css";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../styles/queue.css";
 import RequestDetails from "./RequestDetail";
 import BlockReasonModal from "./BlockReasonModal";
+import PolicyModal from "./PolicyModal";
 
-import type { DecisionMap } from "../types/answer";
 
 import { useGamePolling } from "../hooks/useGamePolling";
 import type { GameSession } from "../types/game";
 import type { GameResult } from "../types/result";
-import { finishGameSession, submitAnswer } from "../api/game";
+import { finishGameSession, getGameResult, submitAnswer } from "../api/game";
 
 type MonitorScreenProps = {
   initialGame: GameSession;
@@ -26,11 +30,21 @@ export default function MonitorScreen({
   const [finishError, setFinishError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [isPolicyOpen, setIsPolicyOpen] = useState(false);
+  const [notification, setNotification] = useState<{
+    requestId: string;
+    action: "approve" | "block";
+  } | null>(null);
   const submissionRef = useRef(false);
-  const { game, errorMessage } = useGamePolling(initialGame);
-  const [canFinish, setCanFinish] = useState(
-    initialGame.status === "READY_TO_FINISH",
-  );
+
+  useEffect(() => {
+    if (notification === null) return;
+    const timer = window.setTimeout(() => setNotification(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notification]);
+  const { game, errorMessage, applyAnswer, refresh, canSubmitRequest } = useGamePolling(initialGame);
+  const isCompleted = game.status === "COMPLETED";
+  const canFinish = game.status === "READY_TO_FINISH" || isCompleted;
 
   const stage = {
     day: game.day,
@@ -39,19 +53,16 @@ export default function MonitorScreen({
   };
 
   const requests = game.requests;
+  const [queueFilter, setQueueFilter] = useState<QueueFilter>("all");
 
-  //결정 상태
-  const [decisions, setDecisions] = useState<DecisionMap>(() => {
-    const saved: DecisionMap = {};
+  useEffect(() => {
+    const panel = document.querySelector(".monitor-layout");
+    const value = panel ? getComputedStyle(panel).getPropertyValue("--monitor-opening-duration").trim() : "900ms";
+    const duration = parseFloat(value) / (value.endsWith("ms") ? 1000 : 1);
+    return playMonitorPower(Number.isFinite(duration) ? duration : 0.9);
+  }, []);
 
-    for (const request of initialGame.requests) {
-      if (request.decision !== null) {
-        saved[request.id] = request.decision;
-      }
-    }
-
-    return saved;
-  });
+  const decisions = decisionsFromGame(game);
   const [blockingRequestId, setBlockingRequestId] = useState<string | null>(
     null,
   );
@@ -59,24 +70,31 @@ export default function MonitorScreen({
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
     null,
   );
+  const visibleRequests = filterQueue(requests, decisions, queueFilter);
   const selectedRequest =
-    requests.find((request) => request.id === selectedRequestId) ?? null;
+    visibleRequests.find((request) => request.id === selectedRequestId) ?? null;
   const selectedDecision = selectedRequest
     ? decisions[selectedRequest.id]
     : undefined;
   const blockingRequest =
-    requests.find((request) => request.id === blockingRequestId) ?? null;
+    requests.find((request) => request.id === blockingRequestId && decisions[request.id] === undefined) ?? null;
   const selectedReasonLabel = stage.reasons.find(
     (reason) => reason.id === selectedDecision?.reason,
   )?.label;
 
   const processedCount = Object.keys(decisions).length;
   const waitingCount = requests.length - processedCount;
+  const allReceived = requests.length >= stage.requestCount;
+  const progress =
+    stage.requestCount > 0
+      ? Math.min(100, (processedCount / stage.requestCount) * 100)
+      : 0;
 
   async function handleApprove() {
     if (
       !selectedRequest ||
-      blockingRequestId !== null ||
+      isCompleted ||
+      blockingRequest !== null ||
       decisions[selectedRequest.id] !== undefined ||
       submissionRef.current
     ) {
@@ -90,18 +108,20 @@ export default function MonitorScreen({
     setSaveError("");
 
     try {
+      if (!(await canSubmitRequest(requestId))) return;
       const saved = await submitAnswer(game.gameSessionId, requestId, {
         action: "approve",
         reason: null,
       });
 
-      setDecisions((previous) => ({
-        ...previous,
-        [saved.requestId]: saved.decision,
-      }));
-
-      setCanFinish(saved.canFinish);
+      applyAnswer(saved);
+      playSound(saved.decision.action === "approve" ? "approve" : "block");
+      setNotification({
+        requestId: saved.requestId,
+        action: saved.decision.action,
+      });
     } catch (error) {
+      refresh();
       setSaveError(
         error instanceof Error ? error.message : "저장하지 못했습니다.",
       );
@@ -114,6 +134,7 @@ export default function MonitorScreen({
   function handleOpenBlock() {
     if (
       submissionRef.current ||
+      isCompleted ||
       !selectedRequest ||
       decisions[selectedRequest.id] !== undefined
     ) {
@@ -127,6 +148,7 @@ export default function MonitorScreen({
   async function handleConfirmBlock(reason: string) {
     if (
       !blockingRequest ||
+      isCompleted ||
       decisions[blockingRequest.id] !== undefined ||
       submissionRef.current
     ) {
@@ -144,20 +166,22 @@ export default function MonitorScreen({
     setSaveError("");
 
     try {
+      if (!(await canSubmitRequest(requestId))) return;
       const saved = await submitAnswer(game.gameSessionId, requestId, {
         action: "block",
         reason,
       });
 
-      setDecisions((previous) => ({
-        ...previous,
-        [saved.requestId]: saved.decision,
-      }));
-
-      setCanFinish(saved.canFinish);
+      applyAnswer(saved);
+      playSound(saved.decision.action === "approve" ? "approve" : "block");
+      setNotification({
+        requestId: saved.requestId,
+        action: saved.decision.action,
+      });
 
       setBlockingRequestId(null);
     } catch (error) {
+      refresh();
       setSaveError(
         error instanceof Error ? error.message : "저장하지 못했습니다.",
       );
@@ -168,13 +192,13 @@ export default function MonitorScreen({
   }
 
   async function handleFinish() {
-    if (!canFinish || submissionRef.current || blockingRequestId !== null)
+    if (!canFinish || submissionRef.current || blockingRequest !== null)
       return;
     submissionRef.current = true;
     setIsFinishing(true);
     setFinishError("");
     try {
-      const result = await finishGameSession(game.gameSessionId);
+      const result = await (isCompleted ? getGameResult(game.gameSessionId) : finishGameSession(game.gameSessionId));
       onFinish(result);
     } catch (error) {
       setFinishError(
@@ -200,13 +224,28 @@ export default function MonitorScreen({
             </span>
           </div>
 
-          <h1 id="queue-title">REQUEST QUEUE ({waitingCount})</h1>
+          <progress
+            className="queue-progress-bar"
+            value={progress}
+            max={100}
+            aria-label="요청 처리 진행률"
+          />
 
-          {requests.length === 0 ? (
-            <p className="monitor-empty">첫 요청을 기다리고 있습니다.</p>
+          <div className="queue-heading">
+            <h1 id="queue-title">
+              REQUEST QUEUE <span>{visibleRequests.length}</span>
+            </h1>
+            <span>{allReceived ? "수신 완료" : "수신 중"}</span>
+          </div>
+
+          <QueueFilters value={queueFilter} received={requests.length} processed={processedCount} onChange={setQueueFilter} />
+          {visibleRequests.length === 0 ? (
+            <p className="monitor-empty" role="status">
+              {queueFilter === "processed" ? "아직 처리한 요청이 없습니다." : queueFilter === "pending" && allReceived ? "모든 요청을 처리했습니다." : requests.length === 0 ? "첫 요청을 기다리고 있습니다." : "현재 미처리 요청이 없습니다. 새 요청을 기다리고 있습니다."}
+            </p>
           ) : (
             <ul className="request-list">
-              {requests.map((request) => (
+              {visibleRequests.map((request) => (
                 <li key={request.id}>
                   <button
                     className={`request-row ${
@@ -214,8 +253,10 @@ export default function MonitorScreen({
                     } ${decisions[request.id] ? "is-processed" : ""}`}
                     type="button"
                     aria-pressed={selectedRequestId === request.id}
+                    data-method={request.method}
                     onClick={() => setSelectedRequestId(request.id)}
                   >
+                    <span className="request-status-dot" aria-hidden="true" />
                     <span className="request-method">{request.method}</span>
 
                     <span className="request-url" title={request.url}>
@@ -223,7 +264,12 @@ export default function MonitorScreen({
                     </span>
 
                     {decisions[request.id] && (
-                      <span className="request-processed-mark">처리 완료</span>
+                      <span
+                        className="request-processed-mark"
+                        aria-label="처리 완료"
+                      >
+                        <span aria-hidden="true">✓</span>
+                      </span>
                     )}
                   </button>
                 </li>
@@ -231,23 +277,11 @@ export default function MonitorScreen({
             </ul>
           )}
 
-          <button
-            type="button"
-            className="finish-button"
-            disabled={
-              !canFinish ||
-              isSaving ||
-              isFinishing ||
-              blockingRequestId !== null
-            }
-            aria-busy={isFinishing}
-            onClick={handleFinish}
-          >
-            {isFinishing ? "결과 집계 중…" : "업무 종료"}
-          </button>
-          {finishError && (
-            <p role="alert">{finishError} 다시 업무 종료를 눌러 주세요.</p>
-          )}
+          <p className="queue-note">
+            {canFinish
+              ? "모든 요청을 처리했습니다"
+              : `수신 ${requests.length} / ${stage.requestCount} · 대기 ${waitingCount}건`}
+          </p>
           {errorMessage && <p role="alert">{errorMessage}</p>}
         </section>
 
@@ -255,25 +289,73 @@ export default function MonitorScreen({
           className="monitor-panel request-panel"
           aria-labelledby="request-title"
         >
-          <h2 id="request-title">SELECTED REQUEST</h2>
+          <div className="request-panel-heading">
+            <h2 id="request-title">SELECTED REQUEST</h2>
+            <button
+              type="button"
+              className="policy-button"
+              onClick={() => setIsPolicyOpen(true)}
+            >
+              보안 정책
+            </button>
+          </div>
           <RequestDetails
             request={selectedRequest}
             decision={selectedDecision}
-            isSaving={isSaving || isFinishing}
+            isSaving={isSaving || isFinishing || isCompleted}
             onApprove={handleApprove}
             onBlock={handleOpenBlock}
             reasonLabel={selectedReasonLabel}
           />
+          {isCompleted && <p role="status">종료된 업무입니다. 결과를 확인해 주세요.</p>}
           {saveError && <p role="alert">{saveError}</p>}
+          {canFinish && (
+            <button
+              type="button"
+              className="finish-button"
+              disabled={
+                !canFinish ||
+                isSaving ||
+                isFinishing ||
+                blockingRequest !== null
+              }
+              aria-busy={isFinishing}
+              onClick={handleFinish}
+            >
+              {isFinishing ? "결과 확인 중…" : isCompleted ? "업무 결과 보기" : "업무 종료 · 결과 확인"}
+            </button>
+          )}
+          {finishError && (
+            <p role="alert">{finishError}</p>
+          )}
         </section>
       </div>
+
+      {notification && (
+        <p
+          className="decision-toast"
+          key={`${notification.requestId}:${notification.action}`}
+          role="status"
+        >
+          {notification.requestId} ·{" "}
+          {notification.action === "approve" ? "승인" : "차단"}
+          {" 처리되었습니다."}
+        </p>
+      )}
+
+      {isPolicyOpen && (
+        <PolicyModal
+          policy={game.policy}
+          onClose={() => setIsPolicyOpen(false)}
+        />
+      )}
 
       {blockingRequest && decisions[blockingRequest.id] === undefined && (
         <BlockReasonModal
           key={blockingRequest.id}
           request={blockingRequest}
           reasons={stage.reasons}
-          isSaving={isSaving || isFinishing}
+          isSaving={isSaving || isFinishing || isCompleted}
           saveError={saveError}
           onCancel={() => {
             if (submissionRef.current) return;

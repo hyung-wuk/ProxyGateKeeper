@@ -1,0 +1,10 @@
+.session-restore-screen { display: grid; place-items: center; min-height: 100dvh; padding: 24px; background: #090f17; color: #e6edf6; }
+.session-restore-card { width: min(100%, 460px); padding: 36px; border: 1px solid #2b3b4f; border-radius: 12px; background: #0e1825; text-align: center; }
+.session-restore-card h1 { margin: 20px 0 12px; font-size: 21px; }
+.session-restore-card p { color: #93a3b7; font-size: 13px; line-height: 1.8; }
+.session-restore-mark { display: inline-block; color: #79adff; font-size: 32px; animation: session-turn 1.4s linear infinite; }
+.session-restore-mark.has-error { animation: none; color: #deb390; }
+.session-restore-card > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.session-restore-card button { padding: 10px 16px; border: 1px solid #4385e6; border-radius: 6px; background: #245fae; color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+@keyframes session-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .session-restore-mark { animation: none; } }

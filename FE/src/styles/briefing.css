@@ -1,136 +1,52 @@
-.briefing-screen {
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
-  padding: 32px 24px;
-  background: #0a121d;
-}
-
-.briefing-card {
-  width: 100%;
-  max-width: 640px;
-  padding: 36px;
-  border: 1px solid #2b3b4f;
-  border-radius: 12px;
-  background: #0e1825;
-}
-
-.briefing-day {
-  margin: 0 0 12px;
-  color: #5a9fff;
-  font-weight: 700;
-  text-align: center;
-}
-
-.briefing-card h1 {
-  margin: 0 0 32px;
-  font-size: 28px;
-  text-align: center;
-}
-
-.briefing-card h2 {
-  margin-top: 28px;
-  font-size: 16px;
-}
-
-.briefing-card ul {
-  padding-left: 20px;
-  color: #b5c3d5;
-  line-height: 1.9;
-}
-
-.start-btn {
-  width: 100%;
-  margin-top: 28px;
-  padding: 14px;
-  border: 0;
-  border-radius: 6px;
-  background: #2c73d9;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-
-.start-btn:focus-visible {
-  outline: 2px solid #8ec0ff;
-  outline-offset: 3px;
-}
-
-/* 화면에 들어올 때 카드와 내용을 순서대로 표시합니다. */
-.briefing-card {
-  animation: briefing-card-in 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.briefing-card > * {
-  animation: briefing-content-in 400ms ease-out both;
-}
-
-.briefing-card > .briefing-day {
-  animation-delay: 80ms;
-}
-
-.briefing-card > h1 {
-  animation-delay: 140ms;
-}
-
-.briefing-card > h2:first-of-type {
-  animation-delay: 200ms;
-}
-
-.briefing-card > ul:first-of-type {
-  animation-delay: 260ms;
-}
-
-.briefing-card > h2:last-of-type {
-  animation-delay: 320ms;
-}
-
-.briefing-card > ul:last-of-type {
-  animation-delay: 380ms;
-}
-
-.briefing-card > .start-btn {
-  animation-delay: 440ms;
-}
-
-@keyframes briefing-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes briefing-content-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 모션 감소 환경에서도 등장 여부를 알 수 있도록 이동 없이 페이드만 적용합니다. */
-@media (prefers-reduced-motion: reduce) {
-  .briefing-card {
-    animation: briefing-reduced-in 280ms ease-out both;
-  }
-
-  .briefing-card > * {
-    animation: briefing-reduced-in 180ms ease-out both;
-  }
-}
-
-@keyframes briefing-reduced-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
+.briefing-screen { display: grid; place-items: center; min-height: 100dvh; padding: 32px 24px; background-color: #0a121d; background-image: linear-gradient(#5a9fff0c 1px, transparent 1px), linear-gradient(90deg, #5a9fff0c 1px, transparent 1px); background-size: 32px 32px; line-height: 1.6; }
+.briefing-card { width: min(100%, 700px); padding: 28px 32px; border: 1px solid #2b3b4f; border-radius: 12px; background: #0e1825f2; animation: briefing-card-in 480ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.briefing-back { margin-bottom: 18px; padding: 6px 0; border: 0; background: transparent; color: #8dbaff; font: inherit; font-size: 12px; cursor: pointer; }
+.briefing-back:disabled { opacity: 0.5; cursor: not-allowed; }
+.briefing-day { margin: 0 0 8px; color: #79adff; font: 700 12px Consolas, monospace; letter-spacing: 0.08em; }
+.briefing-intro { margin-bottom: 24px; text-align: center; }
+.briefing-intro h1 { margin: 0 0 10px; font-size: 25px; letter-spacing: -0.04em; }
+.briefing-intro > p:last-child { margin: 0 0 24px; color: #a7b7cb; font-size: 13px; }
+.briefing-intro strong { color: #c8e0ff; font-weight: 600; }
+.briefing-guide { padding: 18px; border: 1px solid #2a3d55; border-radius: 10px; background: #101f31; }
+.briefing-guide-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.briefing-guide-heading h2 { margin: 0; font-size: 13px; }
+.briefing-demo { display: grid; grid-template-columns: minmax(0, 0.9fr) 30px minmax(0, 1.1fr); min-height: 160px; padding: 18px; border: 1px solid #26384f; border-radius: 8px; background: #0b1522; }
+.demo-queue, .demo-detail { min-width: 0; transition: opacity 240ms; }
+.demo-queue > span, .demo-detail > span { display: block; margin-bottom: 12px; color: #728cae; font: 8px Consolas, monospace; letter-spacing: 0.05em; }
+.demo-queue > i { display: block; margin-bottom: 7px; padding: 7px; border: 1px solid #293e58; border-radius: 4px; background: #142237; color: #8da8cd; font: 9px Consolas, monospace; white-space: nowrap; }
+.demo-queue b { margin-left: 8px; color: #bbcee7; font-weight: 400; }
+.demo-queue > i:first-of-type { border-color: #6aabff; background: #1a3455; box-shadow: 0 0 0 2px #5a9fff15; }
+.demo-arrow { display: grid; place-items: center; color: #6089c1; font-size: 18px; }
+.demo-detail > strong { display: block; overflow: hidden; margin-bottom: 12px; color: #c3d8f3; font: 10px Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+.demo-tabs { display: flex; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid #304963; }
+.demo-tabs i { color: #8dadd6; font: 8px Consolas, monospace; }
+.demo-data { display: grid; gap: 5px; padding: 10px 0; }
+.demo-data span { width: 80%; height: 3px; border-radius: 2px; background: #2a425f; }
+.demo-data span:nth-child(2) { width: 55%; }
+.demo-actions { display: flex; gap: 6px; }
+.demo-actions i { flex: 1; padding: 4px; border: 1px solid #32685c; border-radius: 4px; background: #173c34; color: #98d8c4; font: 9px "Malgun Gothic", sans-serif; text-align: center; }
+.demo-actions i:last-child { border-color: #70404b; background: #3f242e; color: #e8a9b3; }
+.demo-step-0 .demo-detail { opacity: 0.35; }
+.demo-step-1 .demo-tabs i:nth-child(2) { color: #d8e8ff; text-decoration: underline; text-underline-offset: 5px; }
+.demo-step-1 .demo-data { animation: demo-reveal 480ms ease-out both; }
+.demo-step-2 .demo-actions { animation: demo-reveal 480ms ease-out both; }
+.demo-step-2 .demo-actions i { box-shadow: 0 0 8px #54a99224; }
+.briefing-steps { display: flex; gap: 8px; margin-top: 16px; }
+.briefing-steps button { display: flex; align-items: center; justify-content: center; flex: 1; gap: 8px; padding: 8px 4px; border: 1px solid #2d425e; border-radius: 6px; background: #132238; color: #8ea6c6; font: inherit; font-size: 11px; cursor: pointer; }
+.briefing-steps button span { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #253c59; color: #a8c9f4; font: 10px Consolas, monospace; }
+.briefing-steps button.is-active { border-color: #568fe3; background: #203b5c; color: #d4e6ff; }
+.briefing-step-description { min-height: 36px; margin: 12px 0 0; color: #9fb6d3; font-size: 12px; line-height: 1.8; }
+.briefing-foldout { margin-top: 12px; padding: 12px 16px; border: 1px solid #293b52; border-radius: 7px; background: #101b2b; }
+.briefing-foldout summary { color: #b9cde7; font-size: 12px; cursor: pointer; }
+.briefing-foldout summary span { margin-left: 8px; color: #829bbd; font-size: 10px; }
+.briefing-foldout ul { margin: 16px 0 0; padding-left: 18px; color: #a9bbd3; font-size: 12px; line-height: 1.9; }
+.briefing-foldout li { margin-bottom: 8px; }
+.briefing-foldout > p { color: #7f9fc9; font-size: 11px; }
+.start-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 20px; padding: 13px 18px; border: 1px solid #4385e6; border-radius: 7px; background: #2c73d9; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.briefing-card :focus-visible { outline: 2px solid #8ec0ff; outline-offset: 3px; }
+.briefing-error { color: #f1b8a9; font-size: 12px; }
+@keyframes briefing-card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes demo-reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) { .briefing-screen { padding: 32px 14px 20px; } .briefing-card { padding: 24px 18px; } .briefing-guide { padding: 14px 12px; } .briefing-demo { padding: 12px 8px; grid-template-columns: minmax(0, 0.95fr) 20px minmax(0, 1.05fr); } .demo-queue > i { padding: 6px 4px; font-size: 8px; } .demo-queue b { margin-left: 3px; } .briefing-steps { gap: 5px; } .briefing-steps button { gap: 4px; font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .briefing-card, .briefing-demo *, .briefing-demo *::before { animation: none !important; transition: none; } }

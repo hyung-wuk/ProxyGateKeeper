@@ -41,9 +41,8 @@ export default function AuthScreen({ onConfirm }: AuthScreenProps) {
     <main className="login-screen">
       <section className="login-card" aria-labelledby="auth-title">
         <h1 id="auth-title">이중 인증</h1>
-        <p>자동으로 입력된 인증키를 확인하세요.</p>
 
-        <label htmlFor="auth-key">인증키 · {authKey.length}자리</label>
+        <label htmlFor="auth-key">인증키 입력</label>
         <input
           id="auth-key"
           type="text"

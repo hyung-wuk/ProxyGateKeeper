@@ -1,0 +1,18 @@
+.briefing-examples { padding: 16px; border: 1px solid #2a3d55; border-radius: 10px; background: #101f31; }
+.briefing-example-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.briefing-example-tabs button { min-width: 0; padding: 8px 4px; border: 1px solid #2d425e; border-radius: 5px; background: #132238; color: #8ea6c6; font: inherit; font-size: 11px; cursor: pointer; }
+.briefing-example-tabs button.is-active { border-color: #568fe3; background: #203b5c; color: #d4e6ff; }
+.briefing-example-request { overflow: hidden; border: 1px solid #293e58; border-radius: 7px; background: #0b1522; animation: example-reveal 180ms ease-out both; }
+.briefing-example-target { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #293e58; }
+.briefing-example-target strong { color: #9bc4ff; font: 600 11px Consolas, monospace; }
+.briefing-example-target code { min-width: 0; overflow-wrap: anywhere; color: #d4e6ff; font-size: 12px; }
+.briefing-example-target > span { margin-left: auto; color: #829bbd; font-size: 10px; white-space: nowrap; }
+.briefing-example-request pre { min-height: 100px; max-height: 200px; margin: 0; padding: 14px; overflow: auto; color: #91a8c5; font: 11px/1.9 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.briefing-example-request pre > span { display: block; }
+.briefing-example-request .is-evidence { color: #f0b6bd; background: #df677214; }
+.briefing-example-result { margin-top: 12px; padding: 12px 14px; border-left: 2px solid #c76774; border-radius: 3px; background: #281f2b; }
+.briefing-example-result strong { color: #f0b6bd; font-size: 12px; }
+.briefing-example-result p { margin: 8px 0 0; color: #bbc7d9; font-size: 12px; line-height: 1.8; }
+@keyframes example-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 760px) { .briefing-examples { padding: 12px; } .briefing-example-tabs { gap: 4px; } .briefing-example-tabs button { font-size: 10px; } .briefing-example-request pre { padding: 12px; font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .briefing-example-request { animation: none; } }

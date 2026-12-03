@@ -1,50 +1,72 @@
 .request-tabs {
-  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 0;
+  margin: 20px 0;
 }
-
 .request-tab-buttons {
   display: flex;
+  flex-shrink: 0;
   overflow-x: auto;
   border-bottom: 1px solid #29394b;
 }
-
 .request-tab-buttons button {
-  padding: 12px 16px;
+  flex-shrink: 0;
+  padding: 10px 12px 12px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: #93a3b7;
+  color: #a0aec0;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.95em;
   cursor: pointer;
 }
-
 .request-tab-buttons button.is-active {
   border-bottom-color: #5a9fff;
-  color: #8ec0ff;
+  color: #75b1ff;
 }
-
+.request-tab-buttons button:hover {
+  color: #c9e0ff;
+}
 .request-tab-buttons button:focus-visible {
-  outline: 2px solid #8ec0ff;
   outline-offset: -4px;
 }
-
 .request-tab-content {
-  min-height: 260px;
-  max-height: 45dvh;
-  padding: 20px;
+  display: flex;
+  flex: none;
+  height: 180px;
+  min-height: 0;
+  padding: 16px;
   overflow: auto;
   border: 1px solid #29394b;
   border-top: 0;
+  border-radius: 0 0 6px 6px;
   background: #101b29;
 }
-
 .request-tab-content pre {
   margin: 0;
   color: #c4d0e0;
   font:
-    14px/1.8 Consolas,
+    0.94em/1.8 Consolas,
     monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.request-tab-content:has(.request-overview) {
+  align-items: center;
+  justify-content: center;
+}
+.request-overview {
+  color: #8498b2;
+  line-height: 1.9;
+  text-align: center;
+}
+.request-overview p {
+  margin: 3px 0;
+}
+@media (max-width: 760px) {
+  .request-tab-content {
+    height: 160px;
+  }
 }

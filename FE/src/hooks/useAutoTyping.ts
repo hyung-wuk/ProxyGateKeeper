@@ -9,7 +9,7 @@ type AutoTypingOptions = {
 // 고정된 시연용 문자열을 한 글자씩 표시합니다.
 export function useAutoTyping(
   text: string,
-  { enabled = true, startDelay = 300, interval = 30 }: AutoTypingOptions = {},
+  { enabled = true, startDelay = 300, interval = 50 }: AutoTypingOptions = {},
 ) {
   const [count, setCount] = useState(0);
   const isComplete = enabled && count >= text.length;

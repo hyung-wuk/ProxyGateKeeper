@@ -1,3 +1,4 @@
+import { ApiError } from "./ApiError";
 import type { GameResult } from "../types/result";
 import { getCsrfToken } from "./guest";
 import type { GameSession } from "../types/game";
@@ -26,7 +27,7 @@ export async function startGameSession(stageId: number): Promise<GameSession> {
     .catch(() => null);
 
   if (!response.ok) {
-    throw new Error(result?.error?.message ?? "업무를 시작하지 못했습니다.");
+    throw new ApiError(result?.error?.message ?? "업무를 시작하지 못했습니다.", response.status);
   }
 
   const game = result?.data;
@@ -48,7 +49,7 @@ export async function getGameSession(
 ): Promise<GameSession> {
   const response = await fetch(`/api/game-sessions/${gameSessionId}`, {
     credentials: "same-origin",
-    signal,
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   });
 
   const result: GameSessionResponse | null = await response
@@ -56,8 +57,8 @@ export async function getGameSession(
     .catch(() => null);
 
   if (!response.ok) {
-    throw new Error(
-      result?.error?.message ?? "요청 목록을 불러오지 못했습니다.",
+    throw new ApiError(
+      result?.error?.message ?? "요청 목록을 불러오지 못했습니다.", response.status,
     );
   }
 
@@ -102,7 +103,7 @@ export async function submitAnswer(
   const result: AnswerResponse | null = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(result?.error?.message ?? "결과를 저장하지 못했습니다.");
+    throw new ApiError(result?.error?.message ?? "결과를 저장하지 못했습니다.", response.status);
   }
 
   const saved = result?.data;
@@ -127,8 +128,8 @@ async function readGameResult(
     .json()
     .catch(() => null);
   if (!response.ok) {
-    throw new Error(
-      result?.error?.message ?? "업무 결과를 불러오지 못했습니다.",
+    throw new ApiError(
+      result?.error?.message ?? "업무 결과를 불러오지 못했습니다.", response.status,
     );
   }
   const data = result?.data;
@@ -161,7 +162,11 @@ async function readGameResult(
         row &&
         typeof row.id === "string" &&
         (row.decision?.action === "approve" ||
-          row.decision?.action === "block"),
+          row.decision?.action === "block") &&
+        typeof row.host === "string" && typeof row.url === "string" && typeof row.method === "string" &&
+        typeof row.classificationCorrect === "boolean" && typeof row.reasonCorrect === "boolean" && typeof row.correct === "boolean" &&
+        (row.expected?.action === "approve" || row.expected?.action === "block") &&
+        typeof row.expected.explanation === "string" && typeof row.expected.evidence === "string",
     )
   ) {
     throw new Error("서버의 결과 정보를 확인할 수 없습니다.");
