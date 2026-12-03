@@ -2,6 +2,7 @@ import json
 from typing import Optional, Union
 from urllib.parse import urlencode
 
+from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
@@ -41,13 +42,15 @@ def seed_stage(
     )
     stage_id = session.execute(statement).scalar_one_or_none()
     if stage_id is None:
-        return
+        stage_id = session.execute(select(Stage.id).where(Stage.day == day)).scalar_one()
 
-    for request, _ in questions:
+    existing_ids = set(session.scalars(select(Request.id).where(Request.stage_id == stage_id)))
+    new_questions = [(request, answer) for request, answer in questions if request.id not in existing_ids]
+    for request, _ in new_questions:
         request.stage_id = stage_id
         session.add(request)
     session.flush()
-    session.add_all(answer for _, answer in questions)
+    session.add_all(answer for _, answer in new_questions)
 
 
 def question(
