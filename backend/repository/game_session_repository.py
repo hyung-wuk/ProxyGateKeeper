@@ -1,9 +1,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from database.db import get_session
-from entity import GameResult, GameSession, GameSessionRequest, PlayerAnswer, Request, RequestAnswer
-from entity.game_session import OPEN_GAME_STATUSES
+from entity import GameResult, GameSession, GameSessionRequest, PlayerAnswer, Request, RequestAnswer, Stage
+from entity.game_session import COMPLETED, OPEN_GAME_STATUSES
 
 
 def _open_games(guest_id: int):
@@ -13,8 +12,18 @@ def _open_games(guest_id: int):
     )
 
 
-def list_open_game_ids(guest_id: int) -> dict[int, int]:
-    return {game.stage_id: game.id for game in get_session().scalars(_open_games(guest_id))}
+def list_open_game_ids(session: Session, guest_id: int) -> dict[int, int]:
+    return {game.stage_id: game.id for game in session.scalars(_open_games(guest_id))}
+
+
+def list_completed_days(session: Session, guest_id: int) -> set[int]:
+    statement = (
+        select(Stage.day)
+        .join(GameSession, GameSession.stage_id == Stage.id)
+        .where(GameSession.guest_session_id == guest_id, GameSession.status == COMPLETED)
+        .distinct()
+    )
+    return set(session.scalars(statement))
 
 
 def find_open_game(session: Session, guest_id: int, stage_id: int):

@@ -19,12 +19,14 @@ from repository.game_session_repository import (
     find_owned_game,
     find_player_answer,
     list_active_questions,
+    list_completed_days,
     list_game_requests_with_answers,
     save_game,
     save_game_result,
     save_player_answer,
 )
 from repository.stage_repository import find_stage
+from service.stage_service import is_stage_unlocked
 
 
 FIRST_REQUEST_DELAY_MS = 350
@@ -41,15 +43,17 @@ class GameSessionError(Exception):
 
 def start_game(guest_id: int, stage_id: int) -> tuple[GameSessionResponse, bool]:
     with transaction(write=True) as session:
-        existing = find_open_game(session, guest_id, stage_id)
-        if existing is not None:
-            return _game_state(session, existing, _now_ms()), False
-
         stage = find_stage(session, stage_id)
         if stage is None:
             raise GameSessionError(404, "STAGE_NOT_FOUND", "스테이지를 찾을 수 없습니다.")
         if not stage.is_available:
             raise GameSessionError(409, "STAGE_UNAVAILABLE", "공개되지 않은 스테이지입니다.")
+        if not is_stage_unlocked(stage.day, list_completed_days(session, guest_id)):
+            raise GameSessionError(409, "STAGE_LOCKED", "이전 DAY의 업무를 먼저 종료해 주세요.")
+
+        existing = find_open_game(session, guest_id, stage_id)
+        if existing is not None:
+            return _game_state(session, existing, _now_ms()), False
 
         stage_snapshot = {
             "day": stage.day,
