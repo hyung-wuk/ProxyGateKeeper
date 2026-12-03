@@ -1,11 +1,22 @@
+import type { GameSession } from "./game";
 import type { GameResult } from "./result";
 
-export type AttemptReference = {
+export type GameSessionSummary = {
   gameSessionId: number;
   stageId: number;
   day: number;
-  recordedAt: string;
+  status: GameSession["status"];
+  startedAt: string;
   completedAt: string | null;
 };
 
-export type CompletedAttempt = AttemptReference & { result: GameResult };
+// 제출 이력은 상세 결과 조회에 실패해도 목록에 남깁니다.
+export type AttemptRecord = GameSessionSummary & { result: GameResult | null };
+export type CompletedAttempt = GameSessionSummary & { result: GameResult };
+
+export type PlayerProgress = {
+  sessions: GameSessionSummary[] | null;
+  attempts: AttemptRecord[];
+  warning: string;
+  syncFailed: boolean;
+};

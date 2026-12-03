@@ -82,37 +82,50 @@ function GameApp({ alarmState, onShutdown }: { alarmState: DesktopAlarmsState; o
     finally { setHomeLoading(false); }
   }
 
+  function openDesktop() {
+    setStage(null); setGameSession(null); setGameResult(null);
+    setHomeError(""); setRestoreError("");
+    setScreen("desktop");
+  }
+
   function selectStage(selected: Stage) {
-    if (!canPlayStage(selected, progress.attempts)) return;
+    if (!canPlayStage(selected)) return;
     playSound("briefing");
     setStage(selected); setGameResult(null); setGameSession(null); setScreen("briefing");
   }
 
   async function handleStart() {
-    if (stage === null || !canPlayStage(stage, progress.attempts)) throw new Error("이전 DAY를 먼저 완료하고 제출해 주세요.");
+    if (stage === null || !canPlayStage(stage)) throw new Error("이전 DAY를 먼저 완료하고 제출해 주세요.");
     const game = await startGameSession(stage.id);
-    progress.rememberStart(game);
     setGameSession(game); setScreen("monitor");
+  }
+
+  async function syncAfterFinish() {
+    setHomeLoading(true); setHomeError("");
+    try { await refreshHome(); }
+    catch (error) { setHomeError(error instanceof Error ? error.message : "진행 상황을 불러오지 못했습니다."); }
+    finally { setHomeLoading(false); }
   }
 
   function handleFinish(result: GameResult) {
     if (gameSession === null) return;
     playSound("complete");
-    progress.rememberCompletion(gameSession, result);
-    setStages((previous) => previous.map((item) => item.id === gameSession.stageId ? { ...item, activeGameSessionId: null } : item));
+    progress.rememberCompletion(result);
     setGameResult(result); setScreen("result");
+    // 제출은 완료되었습니다. 후속 조회 실패로 결과 화면을 되돌리지 않습니다.
+    void syncAfterFinish();
   }
 
   if (screen === "restoring") return <SessionRestoreScreen error={restoreError} onRetry={handleOpenProgram} onLogin={() => { clearGuestReturn(); setScreen("login"); }} />;
   if (screen === "login") return <LoginScreen onLogin={() => setScreen("auth")} />;
   if (screen === "auth") return <AuthScreen onConfirm={handleAuthConfirm} />;
-  if (screen === "stages") return <StageHomeScreen stages={stages} attempts={progress.attempts} uncertainDays={progress.uncertainDays} loading={homeLoading} error={homeError} warning={progress.warning} onSelect={selectStage} onDashboard={() => setScreen("dashboard")} onRefresh={openHome} />;
-  if (screen === "dashboard") return <ResultDashboard attempts={progress.attempts} stages={stages} warning={progress.warning} syncFailed={progress.syncFailed} onBack={openHome} onRefresh={progress.refresh} />;
+  if (screen === "stages") return <StageHomeScreen stages={stages} attempts={progress.attempts} historyKnown={progress.historyKnown} loading={homeLoading} error={homeError} warning={progress.warning} onSelect={selectStage} onDesktop={openDesktop} onDashboard={() => setScreen("dashboard")} onRefresh={openHome} />;
+  if (screen === "dashboard") return <ResultDashboard attempts={progress.attempts} stages={stages} warning={progress.warning} syncFailed={progress.syncFailed} loading={homeLoading} onBack={openHome} onRefresh={refreshHome} />;
   if (screen === "briefing" && stage) return <BriefingScreen key={stage.id} stage={stage} onStart={handleStart} onBack={openHome} />;
   if (screen === "monitor" && gameSession) return <MonitorScreen key={gameSession.gameSessionId} initialGame={gameSession} onFinish={handleFinish} />;
   if (screen === "result" && gameResult && stage) {
-    const next = stages.find((item) => item.day === stage.day + 1 && canPlayStage(item, progress.attempts));
-    return <ResultScreen result={gameResult} day={stage.day} onHome={openHome} onDashboard={() => setScreen("dashboard")} nextDay={next?.day} onNext={next ? () => selectStage(next) : undefined} />;
+    const next = !homeLoading && !homeError ? stages.find((item) => item.day === stage.day + 1 && canPlayStage(item)) : undefined;
+    return <ResultScreen loading={homeLoading} error={homeError} result={gameResult} day={stage.day} onHome={openHome} onDashboard={() => setScreen("dashboard")} nextDay={next?.day} onNext={next ? () => selectStage(next) : undefined} />;
   }
   return <DesktopScreen onOpenProgram={handleOpenProgram} onShutdown={onShutdown} alarmState={alarmState} />;
 }

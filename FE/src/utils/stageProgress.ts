@@ -1,11 +1,11 @@
-import type { CompletedAttempt } from "../types/progress";
+import type { GameSessionSummary } from "../types/progress";
 import type { Stage } from "../types/stage";
 
-export function canPlayStage(stage: Stage, attempts: CompletedAttempt[]): boolean {
-  return stage.available && (stage.day === 1 || attempts.some((attempt) => attempt.day === stage.day - 1));
+export function canPlayStage(stage: Stage): boolean {
+  return stage.available && stage.unlocked;
 }
 
-export function getAttemptNumber(attempt: CompletedAttempt, attempts: CompletedAttempt[]): number {
+export function getAttemptNumber(attempt: GameSessionSummary, attempts: GameSessionSummary[]): number {
   return attempts.filter((item) => item.day === attempt.day && item.gameSessionId <= attempt.gameSessionId).length;
 }
 

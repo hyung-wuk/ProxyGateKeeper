@@ -1,6 +1,6 @@
-import { ApiError } from "./ApiError";
+import { ApiError } from "./ApiError.ts";
 import type { GameResult } from "../types/result";
-import { getCsrfToken } from "./guest";
+import { getCsrfToken } from "./guest.ts";
 import type { GameSession } from "../types/game";
 import type { RequestDecision, SubmittedAnswer } from "../types/answer";
 
@@ -20,6 +20,7 @@ export async function startGameSession(stageId: number): Promise<GameSession> {
       "X-CSRF-Token": getCsrfToken(),
     },
     body: JSON.stringify({ stageId }),
+    signal: AbortSignal.timeout(15000),
   });
 
   const result: GameSessionResponse | null = await response
@@ -98,6 +99,7 @@ export async function submitAnswer(
       requestId,
       ...decision,
     }),
+    signal: AbortSignal.timeout(15000),
   });
 
   const result: AnswerResponse | null = await response.json().catch(() => null);

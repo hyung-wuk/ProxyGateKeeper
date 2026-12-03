@@ -3,6 +3,8 @@ import "../styles/result.css";
 
 type ResultScreenProps = {
   result: GameResult;
+  loading: boolean;
+  error: string;
   day: number;
   onHome: () => void;
   onDashboard: () => void;
@@ -12,6 +14,8 @@ type ResultScreenProps = {
 
 export default function ResultScreen({
   result,
+  loading,
+  error,
   day,
   onHome,
   onDashboard,
@@ -72,12 +76,13 @@ export default function ResultScreen({
             <dd>{percent(result.reasonAccuracy)}</dd>
           </div>
         </dl>
-        <div className="result-actions">
-          <button type="button" onClick={onHome}>
+        {error && <p role="alert">{error}</p>}
+        <div className="result-actions" aria-busy={loading}>
+          <button type="button" disabled={loading} onClick={onHome}>
             스테이지 선택
           </button>
           {onNext && <button type="button" onClick={onNext}>DAY {String(nextDay).padStart(2, "0")} 시작</button>}
-          <button type="button" className="result-secondary" onClick={onDashboard}>내 결과 보기</button>
+          <button type="button" className="result-secondary" disabled={loading} onClick={onDashboard}>내 결과 보기</button>
         </div>
       </section>
     </main>

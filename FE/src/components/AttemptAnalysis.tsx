@@ -12,7 +12,7 @@ export default function AttemptAnalysis({ attempt, attemptNumber, reasonLabels }
   const actionLabel = (action: string, reason: string | null) => action === "approve" ? "승인" : `차단 · ${reasonLabels[reason ?? ""] ?? reason ?? "사유 없음"}`;
   return (
     <section className="attempt-analysis" aria-labelledby="attempt-title">
-      <div className="attempt-heading"><div><p className="player-eyebrow">{formatDay(attempt.day)} · {attemptNumber}번째 제출</p><h2 id="attempt-title">결과 분석</h2></div><span>판 #{attempt.gameSessionId}<br />기록 {formatRecordTime(attempt.completedAt)}</span></div>
+      <div className="attempt-heading"><div><p className="player-eyebrow">{formatDay(attempt.day)} · {attemptNumber}번째 제출</p><h2 id="attempt-title">결과 분석</h2></div><span>판 #{attempt.gameSessionId}<br />제출 {formatRecordTime(attempt.completedAt)}</span></div>
       <dl className="attempt-metrics">
         <div><dt>승인·차단 정확도</dt><dd>{formatPercent(result.accuracy)}</dd><small>{result.correct} / {result.total}건</small></div>
         <div><dt>공격 사유 정확도</dt><dd>{formatPercent(result.reasonAccuracy)}</dd><small>{result.reasonCorrect} / {result.malicious}건</small></div>

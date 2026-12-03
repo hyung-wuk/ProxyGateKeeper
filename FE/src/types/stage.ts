@@ -6,6 +6,8 @@ export type Stage = {
   title: string;
   requestCount: number;
   available: boolean;
+  unlocked: boolean;
+  completed: boolean;
   briefing: string[];
   policy: string[];
   reasons: BlockReason[];
