@@ -6,6 +6,11 @@
   min-height: 100dvh;
   padding: 24px;
   background: #0a121d;
+  background-image:
+    linear-gradient(#5a9fff0c 1px, transparent 1px),
+    linear-gradient(90deg, #5a9fff0c 1px, transparent 1px);
+  line-height: 1.6;
+  background-size: 32px 32px;
 }
 
 .login-card {
@@ -16,12 +21,13 @@
   padding: 32px;
   border: 1px solid #2b3b4f;
   border-radius: 12px;
-  background: #0e1825;
+  background: rgba(14, 24, 37, 0.5);
 }
 
 .login-card h1 {
   margin: 0;
   font-size: 22px;
+  margin-bottom: 20px;
 }
 
 .login-card p {
@@ -66,4 +72,10 @@
 .login-card button:focus-visible {
   outline: 2px solid #8ec0ff;
   outline-offset: 3px;
+}
+
+#auth-key {
+  text-align: center;
+  letter-spacing: 5px;
+  font-size: 20px;
 }

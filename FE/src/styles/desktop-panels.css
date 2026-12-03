@@ -1,0 +1,57 @@
+.desktop-screen { --desktop-taskbar-height: clamp(48px, 3.28vw, 64px); }
+.desktop-screen :focus-visible { outline: 2px solid #8ec0ff; outline-offset: 3px; }
+.desktop-taskbar { height: var(--desktop-taskbar-height); padding-left: 16px; }
+.desktop-start-button { display: grid; place-items: center; min-width: 40px; min-height: 36px; padding: 8px; border: 1px solid transparent; border-radius: 5px; background: transparent; cursor: pointer; }
+.desktop-start-button:hover, .desktop-start-button[aria-expanded="true"] { border-color: #39526f; background: #26374c; }
+.desktop-start-mark { grid-template-columns: repeat(2, clamp(7px, 0.7vw, 11px)); grid-template-rows: repeat(2, clamp(7px, 0.7vw, 11px)); gap: 3px; }
+.desktop-clock { width: auto; min-width: 98px; min-height: 38px; margin: 0 8px; padding: 5px 10px; border: 1px solid transparent; border-radius: 5px; background: transparent; font-family: inherit; font-size: clamp(12px, 0.94vw, 14px); cursor: pointer; }
+.desktop-clock > span { font-size: clamp(10px, 0.7vw, 12px); }
+.desktop-clock:hover, .desktop-clock[aria-expanded="true"] { border-color: #39526f; background: #26374c; }
+.desktop-panel-shell { position: absolute; z-index: 6; bottom: calc(var(--desktop-taskbar-height) + 10px); width: min(360px, calc(100% - 24px)); max-height: calc(100dvh - var(--desktop-taskbar-height) - 24px); overflow: auto; border: 1px solid #3a4f68; border-radius: 10px; background: #152133f5; box-shadow: 0 16px 55px #0009; backdrop-filter: blur(16px); animation: desktop-panel-in 140ms ease-out both; scrollbar-width: thin; scrollbar-color: #425976 transparent; }
+.desktop-panel-shell.is-start { left: 12px; }
+.desktop-panel-shell.is-clock { right: 12px; }
+.desktop-start-menu h2 { margin: 0; padding: 24px 22px 14px; color: #d6e3f5; font-size: 15px; }
+.desktop-start-program { display: flex; align-items: center; gap: 14px; width: calc(100% - 24px); margin: 0 12px 42px; padding: 14px 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #d9e6f8; text-align: left; cursor: pointer; }
+.desktop-start-program:hover { border-color: #385678; background: #203752; }
+.desktop-start-program > span { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #537cad; border-radius: 9px; background: #1b3b63; color: #b6d5ff; font: 700 13px Consolas, monospace; }
+.desktop-start-program strong { font-size: 12px; font-weight: 600; }
+.desktop-start-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-top: 1px solid #30465e; background: #101b2a; color: #92a9c5; font-size: 12px; }
+.desktop-shutdown { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #3b4b61; border-radius: 6px; background: #1a293b; color: #d6e3f5; font: inherit; cursor: pointer; }
+.desktop-shutdown:hover { background: #3d2830; border-color: #925064; }
+.desktop-shutdown svg, .desktop-power-screen svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.desktop-clock-panel { padding: 18px; }
+.desktop-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.desktop-calendar-heading h2, .desktop-alarms h2 { margin: 0; color: #d7e5f8; font-size: 14px; }
+.desktop-calendar-heading > div { display: flex; gap: 5px; }
+.desktop-calendar-heading button { min-width: 30px; padding: 4px 8px; border: 1px solid #354b66; border-radius: 5px; background: #1b2d44; color: #b5cdeb; font: inherit; font-size: 12px; cursor: pointer; }
+.desktop-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.desktop-weekday { padding-bottom: 6px; color: #849cb9; font-size: 11px; text-align: center; }
+.desktop-calendar-grid button { min-width: 0; min-height: 30px; padding: 5px 2px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #c8d9ed; font: 12px Consolas, monospace; cursor: pointer; }
+.desktop-calendar-grid button.is-other-month { color: #586e89; }
+.desktop-calendar-grid button:hover { border-color: #49729f; background: #213957; }
+.desktop-calendar-grid button.is-today { border-color: #70a6f2; }
+.desktop-calendar-grid button.is-selected { border-color: #70a6f2; background: #2b64ac; color: #fff; }
+.desktop-alarms { margin-top: 18px; padding-top: 18px; border-top: 1px solid #30465e; }
+.desktop-alarms form { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; margin-top: 12px; }
+.desktop-alarms label { min-width: 0; color: #91aac9; font-size: 11px; }
+.desktop-alarms input { display: block; width: 100%; min-width: 0; height: 32px; margin-top: 5px; padding: 5px 6px; border: 1px solid #3b5371; border-radius: 5px; background: #0d1a2a; color: #d5e5fa; font: 11px "Malgun Gothic", sans-serif; color-scheme: dark; }
+.desktop-alarm-add { min-height: 32px; padding: 5px 9px; border: 1px solid #4c87d7; border-radius: 5px; background: #2564b5; color: #fff; font: inherit; font-size: 11px; cursor: pointer; }
+.desktop-alarms-empty, .desktop-alarm-error { margin: 14px 0 0; font-size: 11px; line-height: 1.7; color: #8ba3c1; }
+.desktop-alarm-error { color: #e9b29f; }
+.desktop-alarm-list { display: grid; gap: 7px; max-height: 150px; margin: 14px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.desktop-alarm-list li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid #304862; border-radius: 5px; background: #102035; }
+.desktop-alarm-list time { display: grid; gap: 3px; margin-right: auto; }
+.desktop-alarm-list strong { color: #c9dfff; font: 600 15px Consolas, monospace; }
+.desktop-alarm-list time span, .desktop-alarm-list li > span { color: #8aa4c5; font-size: 10px; }
+.desktop-alarm-list button { padding: 2px 8px; border: 1px solid #3b5371; border-radius: 4px; background: #1b304c; color: #b9cee9; font-size: 18px; cursor: pointer; }
+.desktop-alarm-notice { position: fixed; z-index: 15; right: 20px; bottom: 80px; display: grid; gap: 10px; width: min(280px, calc(100% - 32px)); padding: 22px; border: 1px solid #578bd0; border-radius: 10px; background: #152a45; color: #d6e6fc; box-shadow: 0 12px 40px #0008; }
+.desktop-alarm-notice > div { display: flex; justify-content: space-between; font-size: 12px; }
+.desktop-alarm-notice time { font: 600 32px Consolas, monospace; }
+.desktop-alarm-notice > span { color: #96b4d8; font-size: 12px; }
+.desktop-alarm-notice button { padding: 9px; border: 1px solid #548bd4; border-radius: 5px; background: #2867b8; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.desktop-power-screen { display: grid; place-items: center; min-height: 100dvh; background: #000; }
+.desktop-power-screen button { display: grid; justify-items: center; gap: 16px; padding: 24px; border: 1px solid #283a52; border-radius: 12px; background: #080e16; color: #90a9ca; font: 12px "Malgun Gothic", sans-serif; cursor: pointer; }
+.desktop-power-screen svg { width: 32px; height: 32px; }
+@keyframes desktop-panel-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 760px) { .desktop-shortcut { top: 32px; left: 24px; width: 110px; padding: 14px 8px; } .desktop-program-icon { width: 58px; height: 58px; } .desktop-program-name { margin-top: 10px; font-size: 11px; } .desktop-shortcut-badge { width: 18px; height: 18px; font-size: 12px; } .desktop-taskbar-left { gap: 14px; } .desktop-taskbar-right { gap: 10px; } .desktop-taskbar svg { width: 18px; height: 18px; } .desktop-taskbar-edge { height: 24px; } .desktop-panel-shell { width: min(360px, calc(100% - 24px)); } .desktop-alarm-notice { right: 16px; } }
+@media (prefers-reduced-motion: reduce) { .desktop-panel-shell { animation: none; } }

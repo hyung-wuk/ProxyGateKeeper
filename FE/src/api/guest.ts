@@ -9,10 +9,11 @@ type GuestSessionResponse = {
 
 let csrfToken: string | null = null;
 
-export async function prepareGuestSession(): Promise<void> {
+async function requestGuestSession(): Promise<void> {
   const response = await fetch("/api/guest-session", {
     method: "POST",
     credentials: "same-origin",
+    signal: AbortSignal.timeout(12000),
     headers: {
       "Content-Type": "application/json",
     },
@@ -44,4 +45,11 @@ export function getCsrfToken(): string {
   }
 
   return csrfToken;
+}
+
+let preparing: Promise<void> | null = null;
+
+export function prepareGuestSession(): Promise<void> {
+  preparing ??= requestGuestSession().finally(() => { preparing = null; });
+  return preparing;
 }

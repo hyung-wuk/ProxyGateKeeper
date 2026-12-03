@@ -1,0 +1,22 @@
+.stage-home-screen { display: grid; align-items: center; }
+.stage-home-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 28px; margin-bottom: 24px; padding: 18px 22px; border: 1px solid #29394b; border-radius: 9px; background: #0e1825; color: #93a3b7; font-size: 13px; }
+.stage-home-summary strong { margin-right: 4px; color: #e0ecff; font: 600 20px Consolas, monospace; }
+.stage-home-summary button { margin-left: auto; }
+.stage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stage-card { display: flex; flex-direction: column; min-width: 0; padding: 24px 20px; border: 1px solid #3c618e; border-radius: 10px; background: #101d2e; }
+.stage-card.is-locked { border-color: #283748; background: #0e1825; }
+.stage-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stage-day { color: #79adff; font: 700 15px Consolas, monospace; letter-spacing: 0.03em; }
+.stage-badge { padding: 3px 8px; border: 1px solid #36557a; border-radius: 5px; color: #99bce9; font-size: 11px; white-space: nowrap; }
+.stage-badge.is-completed { border-color: #285d52; color: #87d3b9; }
+.is-locked .stage-day, .is-locked .stage-badge { color: #8192a9; }
+.stage-difficulty { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; color: #9fafc4; font-size: 12px; }
+.stage-difficulty > span:last-child { display: flex; gap: 4px; }
+.stage-difficulty i { width: 14px; height: 4px; border-radius: 2px; background: #26384f; }
+.stage-difficulty i.is-filled { background: #6a9fe4; }
+.stage-card h2 { margin: 12px 0; font-size: 20px; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.stage-card-description { min-height: 70px; margin: 0 0 24px; color: #99abc2; font-size: 13px; overflow-wrap: anywhere; }
+.stage-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: auto; padding: 16px 0; border-top: 1px solid #283b52; color: #92a7c2; font-size: 11px; }
+.stage-card > button { width: 100%; font-size: 12px; }
+@media (max-width: 1050px) { .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .stage-grid { grid-template-columns: minmax(0, 1fr); } .stage-card-description { min-height: 0; } .stage-home-summary { padding: 16px; gap: 14px; } .stage-home-summary button { width: 100%; margin-left: 0; text-align: left; } }

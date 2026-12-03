@@ -1,0 +1,5 @@
+.sound-toggle { position: fixed; z-index: 10; top: 8px; right: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid #34465b; border-radius: 6px; background: #101b29ee; color: #9eb7d6; font: 10px/1.4 "Malgun Gothic", sans-serif; cursor: pointer; }
+.sound-toggle svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sound-toggle[aria-pressed="false"] { color: #73859d; }
+.sound-toggle:focus-visible { outline: 2px solid #8ec0ff; outline-offset: 3px; }
+@media (max-width: 760px) { .sound-toggle { top: 6px; right: 8px; } .sound-toggle span { display: none; } }

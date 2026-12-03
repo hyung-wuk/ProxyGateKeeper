@@ -1,0 +1,70 @@
+.policy-modal {
+  width: min(680px, calc(100% - 32px));
+  max-height: 85dvh;
+  padding: 28px;
+  overflow: auto;
+  border: 1px solid #34465b;
+  border-radius: 12px;
+  background: #101b29;
+  color: #e6edf6;
+  box-shadow: 0 24px 80px #0008;
+}
+.policy-modal::backdrop {
+  background: #02070dc9;
+}
+.policy-modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.policy-modal-heading h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.policy-modal-heading button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #34465b;
+  border-radius: 6px;
+  background: #182536;
+  color: #b7c9e1;
+  font-size: 24px;
+  cursor: pointer;
+}
+.policy-modal ol {
+  margin: 24px 0;
+  padding-left: 24px;
+  color: #b7c9e1;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.policy-modal li {
+  padding-left: 6px;
+  margin-bottom: 16px;
+}
+.policy-modal li::marker {
+  color: #79adff;
+  font-weight: 700;
+}
+.policy-modal-confirm {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #538ce0;
+  border-radius: 6px;
+  background: #245fae;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.policy-modal :focus-visible {
+  outline: 2px solid #8ec0ff;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .policy-modal {
+    padding: 22px;
+  }
+}

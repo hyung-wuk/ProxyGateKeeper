@@ -42,7 +42,7 @@ export default function RequestTabs({ request }: RequestTabsProps) {
         return request.rawRequest;
 
       default:
-        return "추가 정보를 확인하려면 위의 탭을 선택하세요.";
+        return "";
     }
   }
 
@@ -67,7 +67,11 @@ export default function RequestTabs({ request }: RequestTabsProps) {
       </div>
 
       <div className="request-tab-content">
-        <pre>{getContent()}</pre>
+        {activeTab === "Overview" ? (
+          <div className="request-overview" />
+        ) : (
+          <pre>{getContent()}</pre>
+        )}
       </div>
     </div>
   );

@@ -23,8 +23,13 @@ export default function RequestDetails({
   if (request === null) {
     return (
       <div className="request-placeholder">
+        <p>
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 4 40 11v12c0 10-7 17-16 21C15 40 8 33 8 23V11L24 4Z" />
+            <path d="m17 24 5 5 10-12" />
+          </svg>
+        </p>
         <p>검토할 요청을 선택하세요.</p>
-        <p>대기열에서 요청을 클릭하면 상세 정보가 표시됩니다.</p>
       </div>
     );
   }
@@ -33,6 +38,15 @@ export default function RequestDetails({
 
   return (
     <>
+      <div className="request-meta">
+        <span>{request.id}</span>
+        <span>
+          {decision
+            ? `처리 완료 · ${decision.action === "approve" ? "승인" : "차단"}`
+            : "검토 대기"}
+          {decision?.action === "block" && reasonLabel && ` · ${reasonLabel}`}
+        </span>
+      </div>
       <dl className="request-summary">
         <div>
           <dt>Host</dt>
@@ -64,6 +78,7 @@ export default function RequestDetails({
           disabled={decision !== undefined || isSaving}
           onClick={onApprove}
         >
+          <span aria-hidden="true">✓</span>
           {isSaving ? "저장 중…" : "승인"}
         </button>
         <button
@@ -72,17 +87,11 @@ export default function RequestDetails({
           disabled={decision !== undefined || isSaving}
           onClick={onBlock}
         >
+          <span aria-hidden="true">⊘</span>
           차단
         </button>
       </div>
 
-      {decision && (
-        <p className="request-decision-note" role="status">
-          {decision.action === "approve" ? "승인" : "차단"}
-          {" 처리 완료"}
-          {decision.action === "block" && reasonLabel && ` · ${reasonLabel}`}
-        </p>
-      )}
     </>
   );
 }
