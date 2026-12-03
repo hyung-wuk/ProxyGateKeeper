@@ -188,6 +188,8 @@ def submit_answer(
 ) -> tuple[AnswerResponse, bool]:
     with transaction(write=True) as session:
         game = _require_owned_game(session, guest_id, game_id)
+        if game.status == COMPLETED:
+            raise GameSessionError(409, "GAME_ALREADY_COMPLETED", "이미 종료된 게임입니다.")
         if decision.action == "block":
             reasons = json.loads(game.stage_snapshot_json)["reasons"]
             if decision.reason not in {reason["id"] for reason in reasons}:
@@ -199,8 +201,10 @@ def submit_answer(
         created = existing is None
         if created:
             _record_new_answer(session, game, request_id, decision)
-        elif decision != Decision(existing.action, existing.reason):
-            raise GameSessionError(409, "ANSWER_ALREADY_SUBMITTED", "이미 제출한 판단은 변경할 수 없습니다.")
+        else:
+            existing.action = decision.action
+            existing.reason = decision.reason
+            existing.submitted_at_ms = _now_ms()
 
         processed_count = count_player_answers(session, game_id)
         if created and processed_count == game.total_requests:
