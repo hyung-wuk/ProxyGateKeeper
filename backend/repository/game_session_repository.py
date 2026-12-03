@@ -37,6 +37,23 @@ def find_owned_game(session: Session, guest_id: int, game_id: int):
     )).one_or_none()
 
 
+def list_owned_game_summaries(session: Session, guest_id: int):
+    statement = (
+        select(
+            GameSession.id,
+            GameSession.stage_id,
+            Stage.day,
+            GameSession.status,
+            GameSession.started_at_ms,
+            GameSession.completed_at_ms,
+        )
+        .join(Stage, Stage.id == GameSession.stage_id)
+        .where(GameSession.guest_session_id == guest_id)
+        .order_by(GameSession.started_at_ms.desc(), GameSession.id.desc())
+    )
+    return session.execute(statement).all()
+
+
 def list_active_questions(session: Session, stage_id: int):
     statement = (
         select(Request, RequestAnswer)

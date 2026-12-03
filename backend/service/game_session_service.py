@@ -9,6 +9,7 @@ from database.db import transaction
 from dto.answer import AnswerResponse, Decision
 from dto.game_result_response import GameResultResponse
 from dto.game_session_response import GameSessionResponse, request_to_dict
+from dto.game_session_summary import GameSessionSummary
 from entity import GameResult, GameSession, GameSessionRequest, PlayerAnswer, Stage
 from entity.game_session import COMPLETED, IN_PROGRESS, READY_TO_FINISH
 from repository.game_session_repository import (
@@ -21,6 +22,7 @@ from repository.game_session_repository import (
     list_active_questions,
     list_completed_days,
     list_game_requests_with_answers,
+    list_owned_game_summaries,
     save_game,
     save_game_result,
     save_player_answer,
@@ -94,6 +96,11 @@ def get_game(guest_id: int, game_id: int) -> GameSessionResponse:
     with transaction() as session:
         game = _require_owned_game(session, guest_id, game_id)
         return _game_state(session, game, _now_ms())
+
+
+def get_game_history(guest_id: int) -> list[GameSessionSummary]:
+    with transaction() as session:
+        return [GameSessionSummary(*row) for row in list_owned_game_summaries(session, guest_id)]
 
 
 def finish_game(guest_id: int, game_id: int) -> GameResultResponse:
