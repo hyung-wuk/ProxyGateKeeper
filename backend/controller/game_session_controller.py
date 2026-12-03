@@ -3,7 +3,7 @@ from flask import Blueprint, current_app, jsonify, request
 from controller.guest_controller import GUEST_COOKIE
 from dto.answer import Decision
 from service.game_session_service import (
-    GameSessionError, finish_game, get_game, get_game_result, start_game, submit_answer,
+    GameSessionError, finish_game, get_game, get_game_history, get_game_result, start_game, submit_answer,
 )
 from service.guest_service import is_valid_csrf, resolve_guest_id
 
@@ -44,6 +44,13 @@ def create_game_session():
 
     game, created = start_game(guest_id, stage_id)
     return jsonify(data=game.to_dict()), 201 if created else 200
+
+
+@game_api.get("/game-sessions")
+def get_game_sessions():
+    guest_id = _require_guest()
+    games = get_game_history(guest_id)
+    return jsonify(data={"gameSessions": [game.to_dict() for game in games]})
 
 
 @game_api.get("/game-sessions/<int(signed=True):game_id>")
