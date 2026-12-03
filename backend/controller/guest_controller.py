@@ -36,14 +36,13 @@ def create_guest_session():
     )
     body = GuestSessionResponse(csrf_token=session.csrf_token)
     response = jsonify(data=body.to_dict())
-    if session.new_cookie_token is not None:
-        response.set_cookie(
-            GUEST_COOKIE,
-            session.new_cookie_token,
-            max_age=GUEST_TTL_SECONDS,
-            secure=request.is_secure,
-            httponly=True,
-            samesite="Lax",
-            path="/",
-        )
+    response.set_cookie(
+        GUEST_COOKIE,
+        session.cookie_token,
+        max_age=GUEST_TTL_SECONDS,
+        secure=request.is_secure,
+        httponly=True,
+        samesite="Lax",
+        path="/",
+    )
     return response
